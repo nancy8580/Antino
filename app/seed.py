@@ -15,7 +15,8 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 from app import config, db
-from app.security import hash_password
+from app.employee_rules import EMAIL_PATTERN
+from app.passwords import hash_password
 
 # Every seeded account gets this password (documented in the README).
 DEMO_PASSWORD = "Northwind@2026"
@@ -51,8 +52,6 @@ ROLE_NAMES = {
     "manager": "manager", "line manager": "manager", "people manager": "manager",
     "employee": "employee", "staff": "employee", "team member": "employee", "": "employee",
 }
-
-EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class SeedFileError(Exception):

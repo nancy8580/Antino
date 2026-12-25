@@ -14,6 +14,8 @@
       <a href="/">Home</a>
       <a href="/leave">My leave</a>
       {% if user.role in ("manager", "hr_admin") %}<a href="/team/leave">Team leave</a>{% endif %}
+      {% if user.role == "hr_admin" %}<a href="/employees">Employees</a>{% endif %}
+      <a href="/employees/{{ user.id }}">My profile</a>
     </nav>
     <div class="user-menu">
       <span>{{ user.name }} &middot; {{ role_labels[user.role] }}</span>

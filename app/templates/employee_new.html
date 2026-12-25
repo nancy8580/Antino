@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Add employee - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<p><a href="/employees">&larr; All employees</a></p>
+<h1>Add employee</h1>
+<section class="card">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/employees/new">
+    {% include "_employee_fields.html" %}
+    <div class="form-grid">
+      <div>
+        <label for="password">Starting password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div>
+        <label for="confirm_password">Repeat password</label>
+        <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+      </div>
+    </div>
+    <p class="small muted">Give the new employee this password; they can change it from their record.</p>
+    <button type="submit">Add employee</button>
+  </form>
+</section>
+{% endblock %}

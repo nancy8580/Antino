@@ -93,3 +93,19 @@ def test_transaction_holds_write_lock_from_the_start():
         with pytest.raises(sqlite3.OperationalError, match="locked"):
             other.execute("BEGIN IMMEDIATE")
         other.close()
+
+
+def test_init_db_adds_new_columns_to_an_older_database():
+    """A database made before address/emergency_contact existed gets them, keeping its rows."""
+    db.db_path().unlink()
+    old_schema = db.SCHEMA.replace("    address            TEXT,\n", "").replace(
+        "    emergency_contact  TEXT,\n", "")
+    old = sqlite3.connect(db.db_path())
+    old.executescript(old_schema)
+    old.close()
+    assert "address" not in {row["name"] for row in db.fetch_all("PRAGMA table_info(employees)")}
+    add_employee()
+    db.init_db()
+    columns = {row["name"] for row in db.fetch_all("PRAGMA table_info(employees)")}
+    assert {"address", "emergency_contact"} <= columns
+    assert db.fetch_one("SELECT COUNT(*) AS n FROM employees")["n"] == 1

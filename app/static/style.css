@@ -275,3 +275,81 @@ button[type="submit"].reject {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Employee pages */
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 1rem;
+}
+
+.optional {
+  font-weight: 400;
+  color: #616e7c;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.5rem;
+  margin: 0 0 1rem;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.search-row input[type="search"],
+.search-row #q {
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-row button[type="submit"] {
+  margin-top: 0.25rem;
+}
+
+.checkbox {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0;
+  font-weight: 400;
+}
+
+.checkbox input {
+  width: auto;
+  margin: 0;
+}
+
+a.button {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  background: #1f3a5f;
+  color: #ffffff;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+button[type="submit"].danger {
+  background: #9b1c1c;
+}

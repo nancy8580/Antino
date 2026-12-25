@@ -1,6 +1,6 @@
 """Tests for password hashing."""
 
-from app.security import hash_password, verify_password
+from app.passwords import hash_password, verify_password
 
 
 def test_correct_password_verifies():

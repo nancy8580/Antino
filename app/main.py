@@ -9,8 +9,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from app import config, db, security, seed
-from app.leave_rules import NotAllowed
-from app.routes import auth, errors, home, leave, team
+from app.exceptions import NotAllowed
+from app.routes import auth, employees, errors, home, leave, team
 
 APP_DIR = Path(__file__).resolve().parent
 SESSION_HOURS = 8
@@ -39,4 +39,5 @@ def create_app() -> FastAPI:
     app.include_router(home.router)
     app.include_router(leave.router)
     app.include_router(team.router)
+    app.include_router(employees.router)
     return app

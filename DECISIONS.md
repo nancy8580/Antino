@@ -564,6 +564,110 @@ two automatically, so a change to one must be copied to the other.
 
 ---
 
+## 24. Adding columns to an existing database: a small "add missing columns" step
+
+**Options considered:** tell everyone to delete `data/hrms.db` after a schema
+change; a migration tool (Alembic needs SQLAlchemy, decision 3); a short list
+of added columns that `init_db()` adds with `ALTER TABLE ... ADD COLUMN` when
+an older database lacks them.
+
+**How they differ:** deleting the database loses every leave request and
+change made in the app. A migration tool is the professional answer for many
+schema versions, but brings a library and concepts to explain. The list is ten
+lines and handles the one kind of change needed so far (new optional columns).
+
+**Why the list won:** `address` and `emergency_contact` were added to
+employees without losing anyone's data; the same step runs harmlessly on every
+start. New databases simply get the columns from `SCHEMA`.
+
+**Downside:** it only handles *adding* nullable columns. Renaming, removing or
+changing a column would need a real migration.
+
+---
+
+## 25. Employee records: same 403 for "not yours" and "does not exist"
+
+**Options considered:** 404 for unknown ids and 403 for other people's; one
+403 for both (for non-HR users).
+
+**How they differ:** with two different answers, an employee could change the
+number in `/employees/17` and learn which ids exist, and so roughly how many
+people work here and who was removed.
+
+**Why one answer:** a non-HR user gets exactly the same 403 page for any id
+that is not their own; a test compares the two responses byte for byte. HR can
+open anyone, so HR gets a real 404 for an unknown id.
+
+**Downside:** a mistyped URL shows "not allowed" rather than "not found".
+
+---
+
+## 26. Own-profile edits use a separate route that reads only three fields
+
+**Options considered:** one edit route that receives every field and drops the
+ones the user may not change; a separate `/profile` route whose function only
+declares `phone`, `address` and `emergency_contact`, and whose SQL only
+updates those three columns.
+
+**How they differ:** dropping fields from a full form is a deny-list: forget one
+and it becomes editable. Declaring only the allowed fields is an allow-list:
+anything else posted (role, manager_id, name, is_active) is never read.
+
+**Why the allow-list:** it is safe by construction, and the UPDATE statement
+names only three columns as a second guard. HR uses a different route,
+`/edit`, protected by `require_role("hr_admin")`. A test posts role,
+manager_id, name and is_active to `/profile` and checks none changed.
+
+**Downside:** two routes and two forms for editing a record.
+
+---
+
+## 27. Employee rules beyond the brief's list
+
+The brief lists the refusals (duplicate email/ID, managing yourself, loops,
+deactivating yourself, removing the last HR admin, demoting a manager who has a
+team). Three more were needed to keep the data consistent:
+
+- **A manager must be an active Manager or HR Admin.**
+  - Alternative: allow anyone to be a manager.
+  - Why refused: an Employee-role "manager" could not open Team leave, so
+    their reports' leave would silently fall to HR; a deactivated manager can
+    never log in to decide anything.
+  - Downside: to give someone a team, HR changes their role first.
+- **A manager who still has active reports cannot be deactivated.**
+  - Alternative: allow it and leave the reports with an inactive manager.
+  - Why refused: the same reason as "cannot demote a manager with a team";
+    HR reassigns the team first, so nobody is left without a manager by
+    accident.
+  - Downside: one extra step when a manager leaves.
+- **The last HR Admin is protected through role changes only.**
+  - Deactivation already cannot remove the last HR Admin: only HR can
+    deactivate and nobody can deactivate themselves, so another active HR
+    Admin always remains. Writing a second check there would be dead code.
+
+Reporting loops are found by walking up from the proposed manager through
+their managers (`creates_loop`); reaching the employee means a loop. A `seen`
+set stops the walk if older data already contains a loop.
+
+---
+
+## 28. New employees get a starting password chosen by HR
+
+**Options considered:** give new people the shared demo password; email an
+invitation link; HR types a starting password on the add form.
+
+**How they differ:** the demo password is public in the README, so new real
+accounts would be guessable. Invitation links need an email service and
+expiring tokens. A starting password needs neither.
+
+**Why HR's password:** simplest safe option for this app. The employee can
+change it from their own record (the current password is required).
+
+**Downside:** HR knows the starting password until the employee changes it;
+nothing forces a change on first login.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient

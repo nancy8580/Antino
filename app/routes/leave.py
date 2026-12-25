@@ -9,25 +9,17 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app import config, leave_rules, leave_service
 from app.flash import flash, pop_flash
-from app.leave_rules import LeaveRuleError, days_text
+from app.exceptions import RuleError
+from app.leave_rules import days_text
 from app.security import current_user
 from app.templating import templates
+from app.validation import parse_form_date
 
 router = APIRouter()
 
 EMPTY_FORM = {"leave_type": "casual", "start_date": "", "end_date": "", "reason": ""}
 # Pages a Cancel button may send the user back to (never an address from the form itself).
 BACK_PAGES = {"/leave", "/team/leave"}
-
-
-def parse_form_date(text: str, label: str) -> date:
-    """Read a YYYY-MM-DD date from a form field, with a clear message if it is wrong."""
-    if not text.strip():
-        raise LeaveRuleError(f"Choose a {label} date.")
-    try:
-        return date.fromisoformat(text.strip())
-    except ValueError:
-        raise LeaveRuleError(f"Enter a valid {label} date.") from None
 
 
 def history_rows(user: sqlite3.Row) -> list[tuple[sqlite3.Row, bool]]:
@@ -73,7 +65,7 @@ def apply_leave(request: Request, user: sqlite3.Row = Depends(current_user),
         start = parse_form_date(start_date, "start")
         end = parse_form_date(end_date, "end")
         days = leave_service.apply(user["id"], leave_type, start, end, reason)
-    except LeaveRuleError as error:
+    except RuleError as error:
         return render_my_leave(request, user, form, str(error))
     flash(request, f"Your {leave_type} leave request for {days_text(days)} was sent for approval.")
     return RedirectResponse("/leave", status_code=303)
@@ -87,7 +79,7 @@ def preview_leave(user: sqlite3.Row = Depends(current_user), leave_type: str = "
         start = parse_form_date(start_date, "start")
         end = parse_form_date(end_date, "end")
         days = leave_service.preview(user["id"], leave_type, start, end)
-    except LeaveRuleError as error:
+    except RuleError as error:
         return {"ok": False, "message": str(error)}
     return {"ok": True, "message": f"This request will use {days_text(days)} of {leave_type} leave."}
 
@@ -99,6 +91,6 @@ def cancel_leave(request: Request, request_id: int, user: sqlite3.Row = Depends(
     try:
         leave_service.cancel(request_id, user)
         flash(request, "Leave request cancelled. Its days are available again.")
-    except LeaveRuleError as error:
+    except RuleError as error:
         flash(request, str(error), "error")
     return RedirectResponse(back if back in BACK_PAGES else "/leave", status_code=303)

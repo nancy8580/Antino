@@ -10,6 +10,7 @@ from contextlib import closing
 from datetime import date
 
 from app import config, db, leave_rules
+from app.validation import clean_text_field
 from app.leave_rules import ACTIVE_STATUSES, LEAVE_TYPES, Balance, NotAllowed
 
 
@@ -81,7 +82,7 @@ def apply(employee_id: int, leave_type: str, start: date, end: date, reason: str
     second request arriving at the same moment waits, then sees this one's
     reserved days, so the balance can never be overspent.
     """
-    cleaned_reason = leave_rules.clean_text_field(reason, "reason", required=True)
+    cleaned_reason = clean_text_field(reason, "Reason", required=True)
     with db.transaction() as connection:
         days = _check(connection, employee_id, leave_type, start, end)
         connection.execute(
@@ -118,7 +119,7 @@ def _decide(request_id: int, decider: sqlite3.Row, new_status: str, note: str) -
     The permission check comes first so nobody learns anything about requests
     they may not see.
     """
-    cleaned_note = leave_rules.clean_text_field(note, "note", required=False)
+    cleaned_note = clean_text_field(note, "Note", required=False)
     with db.transaction() as connection:
         request = _load_request(connection, request_id)
         leave_rules.check_decide(decider["id"], decider["role"], request["employee_id"],

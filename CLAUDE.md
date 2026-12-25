@@ -18,7 +18,8 @@ line to an interview panel, so simple, readable code always beats clever code.
 2. **Layers stay separate.**
    - `app/routes/`: handle web requests only (read the form, call a service, render a page).
    - `app/services/` and `app/leave_service.py`: all database work.
-   - `app/leave_rules.py`: pure rules with no database or web code.
+   - `app/leave_rules.py`, `app/employee_rules.py` (and later `*_rules.py`): pure rules
+     with no database or web code.
 3. **Commits.** Every commit is one working step with a clear message. Run the
    tests before each commit and push right after it. Never backdate, never squash,
    never make empty commits to raise the count.

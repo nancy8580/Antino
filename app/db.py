@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS employees (
     role           TEXT    NOT NULL CHECK (role IN ('hr_admin', 'manager', 'employee')),
     password_hash  TEXT    NOT NULL,
     is_active      INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    address            TEXT,
+    emergency_contact  TEXT,
     CHECK (manager_id IS NULL OR manager_id <> id)
 );
 
@@ -70,6 +72,14 @@ CREATE TABLE IF NOT EXISTS leave_requests (
 CREATE INDEX IF NOT EXISTS idx_employees_manager ON employees (manager_id);
 CREATE INDEX IF NOT EXISTS idx_leave_employee ON leave_requests (employee_id, status);
 """
+
+
+# Columns added after the first version of a table. CREATE TABLE IF NOT EXISTS
+# never changes a table that already exists, so init_db adds these to older
+# databases. Table and column names here are fixed text, never user input.
+ADDED_COLUMNS = {
+    "employees": {"address": "TEXT", "emergency_contact": "TEXT"},
+}
 
 
 def db_path() -> Path:
@@ -121,7 +131,17 @@ def fetch_all(sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         return connection.execute(sql, params).fetchall()
 
 
+def add_missing_columns(connection: sqlite3.Connection) -> None:
+    """Add any column from ADDED_COLUMNS that an older database does not have yet."""
+    for table, columns in ADDED_COLUMNS.items():
+        existing = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})")}
+        for name, definition in columns.items():
+            if name not in existing:
+                connection.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+
+
 def init_db() -> None:
-    """Create any missing tables. Safe to run on every start: existing data is kept."""
+    """Create missing tables and columns. Safe to run on every start: existing data is kept."""
     with closing(connect()) as connection:
         connection.executescript(SCHEMA)
+        add_missing_columns(connection)

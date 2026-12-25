@@ -1,0 +1,55 @@
+{# The HR add/edit fields, shared by employee_new.html and employee_detail.html. #}
+<div class="form-grid">
+  <div>
+    <label for="employee_code">Employee ID</label>
+    <input id="employee_code" name="employee_code" value="{{ form.employee_code }}" required maxlength="20">
+  </div>
+  <div>
+    <label for="name">Full name</label>
+    <input id="name" name="name" value="{{ form.name }}" required maxlength="100">
+  </div>
+  <div>
+    <label for="email">Work email</label>
+    <input id="email" name="email" type="email" value="{{ form.email }}" required>
+  </div>
+  <div>
+    <label for="phone">Phone <span class="optional">(optional)</span></label>
+    <input id="phone" name="phone" value="{{ form.phone }}" maxlength="20">
+  </div>
+  <div>
+    <label for="department">Department</label>
+    <input id="department" name="department" value="{{ form.department }}" required maxlength="60">
+  </div>
+  <div>
+    <label for="designation">Designation</label>
+    <input id="designation" name="designation" value="{{ form.designation }}" required maxlength="80">
+  </div>
+  <div>
+    <label for="join_date">Joining date</label>
+    <input id="join_date" name="join_date" type="date" value="{{ form.join_date }}" required>
+  </div>
+  <div>
+    <label for="role">Role</label>
+    <select id="role" name="role">
+      {% for value, label in role_labels.items() %}
+      <option value="{{ value }}" {% if form.role == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="manager_id">Manager</label>
+    <select id="manager_id" name="manager_id">
+      <option value="">No manager</option>
+      {% for manager in managers %}
+      <option value="{{ manager.id }}" {% if form.manager_id == manager.id|string %}selected{% endif %}>
+        {{ manager.name }} ({{ manager.employee_code }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="emergency_contact">Emergency contact <span class="optional">(optional)</span></label>
+    <input id="emergency_contact" name="emergency_contact" value="{{ form.emergency_contact }}" maxlength="200">
+  </div>
+</div>
+<label for="address">Address <span class="optional">(optional)</span></label>
+<textarea id="address" name="address" rows="2" maxlength="300">{{ form.address }}</textarea>

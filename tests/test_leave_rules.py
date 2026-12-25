@@ -6,7 +6,7 @@ import pytest
 
 from app.leave_rules import (
     Balance, LeaveRuleError, NotAllowed, build_balance, can_cancel, check_cancel, check_decide,
-    check_request, clean_text_field, credited, divide_round_half_up, overlaps, working_days,
+    check_request, credited, divide_round_half_up, overlaps, working_days,
 )
 
 CHRISTMAS_2026 = date(2026, 12, 25)
@@ -186,18 +186,6 @@ def test_build_balance_counts_only_this_type_and_this_year():
     balance = build_balance("casual", LONG_SERVING, date(2026, 5, 10), requests)
     assert balance == Balance("casual", credited=5, approved=2, pending=1)
     assert balance.available == 2
-
-
-def test_reason_is_required_and_trimmed():
-    assert clean_text_field("  family trip  ", "reason", required=True) == "family trip"
-    with pytest.raises(LeaveRuleError, match="Give a short reason."):
-        clean_text_field("   ", "reason", required=True)
-
-
-def test_optional_note_can_be_empty_but_not_too_long():
-    assert clean_text_field("", "note", required=False) is None
-    with pytest.raises(LeaveRuleError, match="500 characters or fewer"):
-        clean_text_field("x" * 501, "note", required=False)
 
 
 # --- who may decide -----------------------------------------------------------------

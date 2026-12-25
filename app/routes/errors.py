@@ -4,7 +4,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.leave_rules import NotAllowed
+from app.exceptions import NotAllowed
 from app.templating import templates
 
 

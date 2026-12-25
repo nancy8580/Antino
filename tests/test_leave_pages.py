@@ -67,7 +67,7 @@ def test_invalid_date_gets_a_clear_message(log_in_as):
 
 def test_missing_reason_gets_a_clear_message(log_in_as):
     response = apply_form(log_in_as(RITU), reason="  ")
-    assert "Give a short reason." in response.text
+    assert "Reason is required." in response.text
 
 
 def test_preview_shows_the_day_count_before_sending(log_in_as):

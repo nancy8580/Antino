@@ -7,6 +7,7 @@ from datetime import date
 import pytest
 
 from app import db, leave_rules, leave_service
+from app.exceptions import RuleError
 from app.leave_rules import LeaveRuleError, NotAllowed
 
 pytestmark = pytest.mark.usefixtures("seeded_db")
@@ -175,7 +176,7 @@ def test_approved_leave_cancellable_by_owner_only_before_it_starts(today):
 
 def test_reason_is_required(today):
     today("2026-03-10")
-    with pytest.raises(LeaveRuleError, match="Give a short reason."):
+    with pytest.raises(RuleError, match="Reason is required."):
         leave_service.apply(person(RITU)["id"], "casual", date(2026, 3, 16), date(2026, 3, 16), "  ")
 
 

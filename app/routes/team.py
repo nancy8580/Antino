@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app import config, leave_rules, leave_service
 from app.flash import flash, pop_flash
-from app.leave_rules import LeaveRuleError
+from app.exceptions import RuleError
 from app.security import require_role
 from app.templating import templates
 
@@ -59,7 +59,7 @@ def decide(request: Request, request_id: int, user: sqlite3.Row, note: str,
         else:
             leave_service.reject(request_id, user, note)
             flash(request, "Request rejected. Its days are available to the employee again.")
-    except LeaveRuleError as error:
+    except RuleError as error:
         flash(request, str(error), "error")
     return RedirectResponse("/team/leave", status_code=303)
 

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}{{ employee.name }} - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+{% if is_hr %}<p><a href="/employees">&larr; All employees</a></p>{% endif %}
+<div class="page-heading">
+  <h1>{{ employee.name }}</h1>
+  {% if employee.is_active %}<span class="status status-approved">Active</span>
+  {% else %}<span class="status status-cancelled">Deactivated</span>{% endif %}
+</div>
+
+<section class="card">
+  <h2>Details</h2>
+  <dl class="details">
+    <dt>Employee ID</dt><dd>{{ employee.employee_code }}</dd>
+    <dt>Email</dt><dd>{{ employee.email }}</dd>
+    <dt>Department</dt><dd>{{ employee.department }}</dd>
+    <dt>Designation</dt><dd>{{ employee.designation }}</dd>
+    <dt>Role</dt><dd>{{ role_labels[employee.role] }}</dd>
+    <dt>Manager</dt><dd>{{ employee.manager_name or "None" }}</dd>
+    <dt>Joined</dt><dd>{{ employee.join_date|nice_date }}</dd>
+    <dt>Phone</dt><dd>{{ employee.phone or "Not given" }}</dd>
+    <dt>Address</dt><dd>{{ employee.address or "Not given" }}</dd>
+    <dt>Emergency contact</dt><dd>{{ employee.emergency_contact or "Not given" }}</dd>
+  </dl>
+  {% if reports %}
+  <h3>Direct reports ({{ reports|length }})</h3>
+  <ul>{% for report in reports %}<li>{% if is_hr %}<a href="/employees/{{ report.id }}">{{ report.name }}</a>{% else %}{{ report.name }}{% endif %} &ndash; {{ report.designation }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+{% if is_hr %}
+<section class="card">
+  <h2>Edit record</h2>
+  {% if error and error_section == "hr" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/employees/{{ employee.id }}/edit">
+    {% include "_employee_fields.html" %}
+    <button type="submit">Save changes</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Account</h2>
+  {% if employee.is_active %}
+  <p>Deactivating stops their login at once and cancels their pending leave. Their records and history are kept.</p>
+  <form method="post" action="/employees/{{ employee.id }}/deactivate">
+    <button type="submit" class="danger">Deactivate {{ employee.name }}</button>
+  </form>
+  {% else %}
+  <p>This account is deactivated. Reactivating lets them log in again with their old password.</p>
+  <form method="post" action="/employees/{{ employee.id }}/reactivate">
+    <button type="submit">Reactivate {{ employee.name }}</button>
+  </form>
+  {% endif %}
+</section>
+{% elif is_self %}
+<section class="card">
+  <h2>Update my details</h2>
+  <p class="small muted">To change anything else, such as your role, manager or department, ask HR.</p>
+  {% if error and error_section == "profile" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/employees/{{ employee.id }}/profile">
+    <div class="form-grid">
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" value="{{ form.phone }}" maxlength="20">
+      </div>
+      <div>
+        <label for="emergency_contact">Emergency contact</label>
+        <input id="emergency_contact" name="emergency_contact" value="{{ form.emergency_contact }}" maxlength="200">
+      </div>
+    </div>
+    <label for="address">Address</label>
+    <textarea id="address" name="address" rows="2" maxlength="300">{{ form.address }}</textarea>
+    <button type="submit">Save my details</button>
+  </form>
+</section>
+{% endif %}
+
+{% if is_self %}
+<section class="card">
+  <h2>Change my password</h2>
+  {% if error and error_section == "password" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/employees/{{ employee.id }}/password">
+    <div class="form-grid">
+      <div>
+        <label for="current_password">Current password</label>
+        <input id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+      </div>
+      <div>
+        <label for="new_password">New password (at least 8 characters)</label>
+        <input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div>
+        <label for="confirm_password">Repeat new password</label>
+        <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+      </div>
+    </div>
+    <button type="submit">Change password</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Leave history</h2>
+  {% if leave_history %}
+  <table>
+    <thead><tr><th>Dates</th><th>Type</th><th>Days</th><th>Status</th><th>Note</th></tr></thead>
+    <tbody>
+      {% for row in leave_history %}
+      <tr>
+        <td>{{ row.start_date|nice_date }}{% if row.end_date != row.start_date %} &ndash; {{ row.end_date|nice_date }}{% endif %}</td>
+        <td>{{ row.leave_type|capitalize }}</td>
+        <td>{{ row.days }}</td>
+        <td><span class="status status-{{ row.status }}">{{ row.status|capitalize }}</span></td>
+        <td>{{ row.decision_note or "" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No leave requests yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -7,6 +7,8 @@ own and the same rules serve the apply form, the live preview and approvals.
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from app.exceptions import NotAllowed, RuleError
+
 LEAVE_TYPES = ("casual", "sick")
 CASUAL_PER_YEAR = 12  # credited 1 day on the 1st of each month
 SICK_PER_YEAR = 8  # credited in full on 1 January
@@ -14,12 +16,8 @@ WEEKEND = (5, 6)  # date.weekday() numbers for Saturday and Sunday
 ACTIVE_STATUSES = ("pending", "approved")  # requests that use up balance
 
 
-class LeaveRuleError(ValueError):
+class LeaveRuleError(RuleError):
     """A request breaks a leave rule. The message is shown to the user as-is."""
-
-
-class NotAllowed(Exception):
-    """The user has no right to act on this request at all (answered with 403)."""
 
 
 @dataclass(frozen=True)
@@ -118,22 +116,6 @@ def build_balance(leave_type: str, join_date: date, today: date,
         approved=sum(days for days, status in this_year if status == "approved"),
         pending=sum(days for days, status in this_year if status == "pending"),
     )
-
-
-def clean_text_field(text: str, label: str, *, required: bool, max_length: int = 500) -> str | None:
-    """Trim a free-text field (reason, decision note) and check its length.
-
-    Returns None for an optional field left empty.
-    """
-    cleaned = text.strip()
-    if not cleaned:
-        if required:
-            raise LeaveRuleError(f"Give a short {label}.")
-        return None
-    if len(cleaned) > max_length:
-        raise LeaveRuleError(f"The {label} must be {max_length} characters or fewer "
-                             f"(it has {len(cleaned)}).")
-    return cleaned
 
 
 def overlaps(start: date, end: date, other_start: date, other_end: date) -> bool:

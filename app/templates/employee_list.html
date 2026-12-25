@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Employees - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <h1>Employees</h1>
+  <a class="button" href="/employees/new">Add employee</a>
+</div>
+
+<form method="get" action="/employees" class="card search-form" role="search">
+  <label for="q">Search by name, employee ID, email or department</label>
+  <div class="search-row">
+    <input id="q" name="q" value="{{ q }}" placeholder="e.g. Kavya, NW019, Sales">
+    <label class="checkbox"><input type="checkbox" name="include_inactive" value="true"
+           {% if include_inactive %}checked{% endif %}> Include deactivated</label>
+    <button type="submit">Search</button>
+  </div>
+</form>
+
+<section class="card">
+  <h2>{{ results|length }} {% if results|length == 1 %}person{% else %}people{% endif %}</h2>
+  {% if results %}
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Manager</th><th>Role</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for person in results %}
+      <tr>
+        <td>{{ person.employee_code }}</td>
+        <td><a href="/employees/{{ person.id }}">{{ person.name }}</a><br><span class="small muted">{{ person.email }}</span></td>
+        <td>{{ person.department }}</td>
+        <td>{{ person.designation }}</td>
+        <td>{{ person.manager_name or "None" }}</td>
+        <td>{{ role_labels[person.role] }}</td>
+        <td>{% if person.is_active %}<span class="status status-approved">Active</span>{% else %}<span class="status status-cancelled">Deactivated</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Nobody matches "{{ q }}". Try part of a name, an ID like NW019, or a department.</p>
+  {% endif %}
+</section>
+{% endblock %}
