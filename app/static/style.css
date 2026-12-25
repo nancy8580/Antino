@@ -353,3 +353,70 @@ a.button {
 button[type="submit"].danger {
   background: #9b1c1c;
 }
+
+/* Attendance: each kind of day has a colour AND its name written in the cell */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.calendar {
+  table-layout: fixed;
+}
+
+.calendar td {
+  height: 4.2rem;
+  vertical-align: top;
+  padding: 0.35rem;
+}
+
+.day-number {
+  display: block;
+  font-weight: 600;
+}
+
+.day-label {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.other-month {
+  color: #9aa5b1;
+  background: #f5f7fa;
+}
+
+.is-today {
+  outline: 3px solid #1f3a5f;
+  outline-offset: -3px;
+}
+
+.day-present { background: #e3f9e5; color: #0e5814; }
+.day-half_day { background: #fff3c4; color: #8d6708; }
+.day-absent { background: #fde8e8; color: #9b1c1c; }
+.day-leave { background: #e0e8f9; color: #1d3a8a; }
+.day-holiday { background: #f3e8ff; color: #5b2a86; }
+.day-weekend { background: #eef1f4; color: #52606d; }
+.day-not_marked { background: #ffffff; color: #52606d; }
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.day-key {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.4rem;
+  border: 1px solid #9aa5b1;
+  vertical-align: middle;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}

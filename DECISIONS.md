@@ -668,6 +668,70 @@ nothing forces a change on first login.
 
 ---
 
+## 29. Attendance is one status per day, not check-in and check-out times
+
+**Options considered:** the first schema's check-in/check-out times; one status
+(present, half-day, absent) per person per day.
+
+**How they differ:** times need a clock-in button pressed twice a day, rules
+for forgotten check-outs, and a rule turning hours into "half-day". A status is
+what the brief asks for and what HR actually reports.
+
+**Why a status:** it matches the brief exactly, and `UNIQUE (employee_id,
+work_date)` makes "one mark per person per day" a database rule. Marking again
+the same day replaces the mark (an upsert), and `marked_by`/`marked_at` record
+who changed it last.
+
+**The old table:** it was never used by any page, so `init_db()` drops it when
+it is empty and stops with an error if it somehow has rows, rather than lose
+data.
+
+**Downside:** no record of hours worked, and only the latest change to a day
+is kept, not the full history of corrections.
+
+---
+
+## 30. Attendance rules where the brief is open
+
+- **Present on a weekend or holiday is allowed; absent is not.**
+  - Alternative: refuse every mark on those days.
+  - Why: people sometimes work a weekend; "absent" on a day nobody works
+    makes no sense, which is what the brief rules out.
+  - Downside: no extra pay or comp-off logic for weekend work.
+- **A day of approved leave cannot be marked, even by HR.** The message tells
+  HR to cancel the leave first. Weekends and holidays inside a leave range can
+  still be marked, because leave does not cost those days (decision 18a).
+- **If leave is approved for a day that already has a mark, the calendar shows
+  leave.** Alternative: refuse to approve leave on marked days. Why: sick leave
+  is often applied for afterwards (decision 18e), and the mark may be wrong;
+  the leave decision is the later, deliberate one.
+- **Managers do not see their team's attendance.** The brief gives managers
+  leave approval only; attendance stays "own data" like other records.
+  Alternative: show managers their reports' calendars. Downside: a manager has
+  to ask HR about a report's attendance.
+- **Deactivated employees cannot be marked**, and the day sheet lists only
+  active people who had joined by that day.
+
+---
+
+## 31. The day sheet saves each row on its own
+
+**Options considered:** one transaction for the whole sheet (all or nothing);
+one transaction per row, with refused rows listed.
+
+**How they differ:** all-or-nothing means one wrong row (say, "absent" on a
+Saturday) throws away 39 correct marks. Per row keeps the good ones and names
+each refused person with the reason.
+
+**Why per row:** HR fixes one row instead of redoing the sheet. Each row goes
+through exactly the same `mark()` function as a single mark, so the rules are
+not written twice. Rows left on "No change" are skipped.
+
+**Downside:** a half-saved sheet is possible; the message lists what was not
+saved.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient

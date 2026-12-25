@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Day sheet - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<h1>Attendance day sheet</h1>
+
+<form method="get" action="/attendance/day" class="card form-row">
+  <div>
+    <label for="pick-day">Show day</label>
+    <input id="pick-day" name="day" type="date" value="{{ day.isoformat() }}" max="{{ today.isoformat() }}">
+  </div>
+  <div><button type="submit">Show</button></div>
+</form>
+
+<section class="card">
+  <h2>{{ day|nice_date }}</h2>
+  {% if rows %}
+  <p class="small muted">Choose a status only for the people you want to mark or correct; "No change" keeps what is there.
+     People on approved leave cannot be marked.</p>
+  <form method="post" action="/attendance/day">
+    <input type="hidden" name="day" value="{{ day.isoformat() }}">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Department</th><th>Now</th><th>Set to</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td><a href="/attendance/{{ row.person.id }}">{{ row.person.name }}</a> <span class="small muted">{{ row.person.employee_code }}</span></td>
+            <td>{{ row.person.department }}</td>
+            <td><span class="status day-{{ row.kind }}">{{ day_labels[row.kind] }}</span></td>
+            <td>
+              {% if row.kind == "leave" %}
+              <span class="muted">On leave</span>
+              {% else %}
+              <input type="hidden" name="employee_id" value="{{ row.person.id }}">
+              <label class="visually-hidden" for="status-{{ row.person.id }}">Status for {{ row.person.name }}</label>
+              <select id="status-{{ row.person.id }}" name="status">
+                <option value="">No change</option>
+                {% for value, label in status_labels.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+              </select>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <button type="submit">Save day sheet</button>
+  </form>
+  {% else %}
+  <p class="muted">Nobody had joined by this day.</p>
+  {% endif %}
+</section>
+{% endblock %}

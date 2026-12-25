@@ -12,6 +12,7 @@ from datetime import date
 from app import config, db, leave_rules
 from app.validation import clean_text_field
 from app.leave_rules import ACTIVE_STATUSES, LEAVE_TYPES, Balance, NotAllowed
+from app.services import holidays
 
 
 def _load_employee(connection: sqlite3.Connection, employee_id: int) -> sqlite3.Row:
@@ -32,15 +33,6 @@ def _active_requests(connection: sqlite3.Connection, employee_id: int) -> list[s
     ).fetchall()
 
 
-def _holidays_between(connection: sqlite3.Connection, start: date, end: date) -> set[date]:
-    """Fetch the company holidays that fall inside a date range."""
-    rows = connection.execute(
-        "SELECT holiday_date FROM holidays WHERE holiday_date BETWEEN ? AND ?",
-        (start.isoformat(), end.isoformat()),
-    ).fetchall()
-    return {date.fromisoformat(row["holiday_date"]) for row in rows}
-
-
 def _balance(leave_type: str, employee: sqlite3.Row, requests: list[sqlite3.Row]) -> Balance:
     """Turn database rows into the plain values build_balance expects."""
     as_tuples = [(row["leave_type"], date.fromisoformat(row["start_date"]), row["days"], row["status"])
@@ -59,7 +51,7 @@ def _check(connection: sqlite3.Connection, employee_id: int, leave_type: str,
         leave_type, start, end,
         today=config.today(),
         join_date=date.fromisoformat(employee["join_date"]),
-        holidays=_holidays_between(connection, start, end),
+        holidays=set(holidays.between(connection, start, end)),
         other_requests=[(date.fromisoformat(row["start_date"]), date.fromisoformat(row["end_date"]))
                         for row in requests],
         available=_balance(leave_type, employee, requests).available,
@@ -176,11 +168,3 @@ def team_requests(decider: sqlite3.Row) -> list[sqlite3.Row]:
     if decider["role"] == "hr_admin":
         return db.fetch_all(select + " WHERE r.employee_id <> ?" + order, (decider["id"],))
     return db.fetch_all(select + " WHERE e.manager_id = ?" + order, (decider["id"],))
-
-
-def holidays_in_year(year: int) -> list[sqlite3.Row]:
-    """Return the company holidays of one year, in date order."""
-    return db.fetch_all(
-        "SELECT holiday_date, name FROM holidays WHERE holiday_date BETWEEN ? AND ? ORDER BY holiday_date",
-        (f"{year}-01-01", f"{year}-12-31"),
-    )

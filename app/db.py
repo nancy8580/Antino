@@ -46,10 +46,10 @@ CREATE TABLE IF NOT EXISTS attendance (
     id           INTEGER PRIMARY KEY,
     employee_id  INTEGER NOT NULL REFERENCES employees (id),
     work_date    TEXT    NOT NULL CHECK (date(work_date, '+0 days') IS work_date),
-    check_in     TEXT    NOT NULL CHECK (time(check_in) IS NOT NULL),
-    check_out    TEXT    CHECK (check_out IS NULL OR time(check_out) IS NOT NULL),
-    UNIQUE (employee_id, work_date),
-    CHECK (check_out IS NULL OR time(check_out) > time(check_in))
+    status       TEXT    NOT NULL CHECK (status IN ('present', 'half_day', 'absent')),
+    marked_by    INTEGER NOT NULL REFERENCES employees (id),
+    marked_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (employee_id, work_date)
 );
 
 CREATE TABLE IF NOT EXISTS leave_requests (
@@ -140,8 +140,24 @@ def add_missing_columns(connection: sqlite3.Connection) -> None:
                 connection.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
 
 
+def drop_old_attendance_table(connection: sqlite3.Connection) -> None:
+    """Remove the first version of the attendance table so SCHEMA can create the new one.
+
+    The first schema stored check-in and check-out times; it was replaced by one
+    status per day before any page used it, so the old table is always empty.
+    If it somehow has rows, stop rather than lose them.
+    """
+    columns = {row["name"] for row in connection.execute("PRAGMA table_info(attendance)")}
+    if "check_in" not in columns:
+        return
+    if connection.execute("SELECT COUNT(*) FROM attendance").fetchone()[0]:
+        raise RuntimeError("The old attendance table has rows; move them before upgrading.")
+    connection.execute("DROP TABLE attendance")
+
+
 def init_db() -> None:
     """Create missing tables and columns. Safe to run on every start: existing data is kept."""
     with closing(connect()) as connection:
+        drop_old_attendance_table(connection)
         connection.executescript(SCHEMA)
         add_missing_columns(connection)

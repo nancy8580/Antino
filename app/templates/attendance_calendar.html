@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - {{ employee.name }} - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <h1>Attendance{% if not is_self %}: {{ employee.name }}{% endif %}</h1>
+  {% if is_hr %}<a href="/attendance/day">Day sheet</a>{% endif %}
+</div>
+
+{% if is_self or is_hr %}
+<section class="card">
+  {% if is_hr %}
+  <h2>Mark or correct a day</h2>
+  <form method="post" action="/attendance/{{ employee.id }}/mark" class="form-row">
+    <div>
+      <label for="day">Date</label>
+      <input id="day" name="day" type="date" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}" required>
+    </div>
+  {% else %}
+  <h2>Mark today ({{ today|nice_date }})</h2>
+  <form method="post" action="/attendance/{{ employee.id }}/mark" class="form-row">
+    <input type="hidden" name="day" value="{{ today.isoformat() }}">
+  {% endif %}
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for value, label in status_labels.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><button type="submit">Save</button></div>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="month-nav">
+    <a href="?month={{ previous }}" aria-label="Previous month">&larr; Previous</a>
+    <h2>{{ first.strftime("%B %Y") }}</h2>
+    <a href="?month={{ following }}" aria-label="Next month">Next &rarr;</a>
+  </div>
+  <div class="table-wrap">
+    <table class="calendar">
+      <thead><tr>{% for name in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for week in weeks %}
+        <tr>
+          {% for cell in week %}
+          <td class="day day-{{ cell.kind }}{% if not cell.in_month %} other-month{% endif %}{% if cell.day == today %} is-today{% endif %}">
+            <span class="day-number">{{ cell.day.day }}</span>
+            {% if cell.in_month %}
+            <span class="day-label">{{ cell.holiday_name if cell.kind == "holiday" else day_labels[cell.kind] }}</span>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h3>Totals for {{ first.strftime("%B") }}</h3>
+  <ul class="totals">
+    {% for kind, count in totals.items() %}
+    <li><span class="day-key day-{{ kind }}"></span>{{ day_labels[kind] }}: <strong>{{ count }}</strong></li>
+    {% endfor %}
+    <li>Days worked (half-days count as &frac12;): <strong>{{ worked }}</strong></li>
+  </ul>
+</section>
+{% endblock %}

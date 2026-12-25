@@ -109,3 +109,30 @@ def test_init_db_adds_new_columns_to_an_older_database():
     columns = {row["name"] for row in db.fetch_all("PRAGMA table_info(employees)")}
     assert {"address", "emergency_contact"} <= columns
     assert db.fetch_one("SELECT COUNT(*) AS n FROM employees")["n"] == 1
+
+
+def make_old_attendance_table(with_row: bool) -> None:
+    """Recreate the first attendance table (check-in and check-out times)."""
+    connection = sqlite3.connect(db.db_path())
+    connection.execute("DROP TABLE attendance")
+    connection.execute("CREATE TABLE attendance (id INTEGER PRIMARY KEY, employee_id INTEGER,"
+                       " work_date TEXT, check_in TEXT NOT NULL, check_out TEXT)")
+    if with_row:
+        connection.execute("INSERT INTO attendance (employee_id, work_date, check_in)"
+                           " VALUES (1, '2026-03-02', '09:00')")
+    connection.commit()
+    connection.close()
+
+
+def test_empty_old_attendance_table_is_replaced():
+    make_old_attendance_table(with_row=False)
+    db.init_db()
+    columns = {row["name"] for row in db.fetch_all("PRAGMA table_info(attendance)")}
+    assert "status" in columns and "check_in" not in columns
+
+
+def test_old_attendance_table_with_rows_is_never_dropped():
+    make_old_attendance_table(with_row=True)
+    with pytest.raises(RuntimeError, match="old attendance table has rows"):
+        db.init_db()
+    assert db.fetch_one("SELECT COUNT(*) AS n FROM attendance")["n"] == 1

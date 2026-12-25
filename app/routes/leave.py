@@ -12,6 +12,7 @@ from app.flash import flash, pop_flash
 from app.exceptions import RuleError
 from app.leave_rules import days_text
 from app.security import current_user
+from app.services import holidays
 from app.templating import templates
 from app.validation import parse_form_date
 
@@ -41,7 +42,7 @@ def render_my_leave(request: Request, user: sqlite3.Row, form: dict[str, str] | 
         "flash": pop_flash(request),
         "balances": leave_service.balances(user["id"]),
         "history": history_rows(user),
-        "holidays": leave_service.holidays_in_year(year),
+        "holidays": holidays.in_year(year),
         "year": year,
         "form": form or EMPTY_FORM,
         "error": error,

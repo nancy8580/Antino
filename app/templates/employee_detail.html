@@ -24,6 +24,7 @@
     <dt>Address</dt><dd>{{ employee.address or "Not given" }}</dd>
     <dt>Emergency contact</dt><dd>{{ employee.emergency_contact or "Not given" }}</dd>
   </dl>
+  <p><a href="/attendance/{{ employee.id }}">Attendance calendar</a></p>
   {% if reports %}
   <h3>Direct reports ({{ reports|length }})</h3>
   <ul>{% for report in reports %}<li>{% if is_hr %}<a href="/employees/{{ report.id }}">{{ report.name }}</a>{% else %}{{ report.name }}{% endif %} &ndash; {{ report.designation }}</li>{% endfor %}</ul>
