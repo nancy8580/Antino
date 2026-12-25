@@ -1270,3 +1270,17 @@ resumes", which then screens only the new files.
 - **How it was caught:** both tests failed on their first run.
 - **The fix:** the tests now check her pandas line, which really is the first
   match. The app code did not change.
+
+### run.py checked the port before setting anything up
+
+- **What was wrong:** `run.py` (written in Prompt 1) checked whether port
+  8000 was free before creating `.venv` and installing the requirements. On a
+  machine where something else already used port 8000, the first run
+  printed "Port 8000 is already in use" and installed nothing, although the
+  README says the first run creates `.venv` and installs everything.
+- **How it was caught:** the final assessor walk-through cloned the repo into
+  an empty folder and ran `python run.py` while another copy of the app was
+  using port 8000; afterwards there was no `.venv` in the clone.
+- **The fix:** `main()` now sets up first and checks the port last, just
+  before starting the server. `tests/test_run.py` records the order of the
+  steps; its busy-port test fails on the old code and passes on the new.

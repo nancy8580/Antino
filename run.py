@@ -73,13 +73,17 @@ def start_app() -> int:
 
 
 def main() -> None:
-    """Run the setup steps in order, then start the app."""
+    """Run the setup steps in order, then start the app.
+
+    The port is checked last, so a busy port never stops the first-run setup:
+    .venv and the requirements are ready, and the next run starts at once.
+    """
     check_python_version()
+    ensure_venv()
+    install_requirements()
     if not port_is_free():
         sys.exit(f"Port {PORT} is already in use. Is the app already running? "
                  f"Open http://localhost:{PORT} or stop the other program first.")
-    ensure_venv()
-    install_requirements()
     try:
         sys.exit(start_app())
     except KeyboardInterrupt:
