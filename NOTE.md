@@ -30,14 +30,19 @@ samples I made.
 
 ## AI tools used
 
+- **Claude chat** helped me plan the build and draft the seven prompts,
+  including the leave-rule choices above, which I reviewed and accepted.
 - **Claude Code (Claude Opus 5.5)** wrote most of the code, tests, sample
-  files and documents from my prompts, one step at a time. Every commit is
-  marked `Co-Authored-By: Claude Opus 5.5`. I reviewed each step, ran it and
-  made the leave-rule decisions above.
-- **At run time** the app can call an OpenAI-compatible model (Groq,
-  `openai/gpt-oss-120b` by default) for the two AI features.
-- **[CONFIRM: add any other AI tools you used, such as ChatGPT for planning,
-  and say how much you changed by hand.]**
+  files and documents from those prompts, one step at a time; every commit is
+  marked `Co-Authored-By: Claude Opus 5.5`. I ran and checked each step, and
+  made few or no edits by hand.
+- **At run time** the app calls an OpenAI-compatible model (Groq,
+  `openai/gpt-oss-120b` by default). Live results with my key, read against
+  the documents: the 10-question policy check passed 10 of 10 (one question
+  needed a second try after the rate limit); 4 of 5 extra questions passed and
+  the fifth was not run because the daily limit was reached; all 5 resumes
+  were judged correctly, every quote was real, and the resume with a hidden
+  instruction gained nothing. Details are in `README.md`.
 
 ## Two things the AI got wrong (from `DECISIONS.md`)
 
@@ -54,10 +59,9 @@ samples I made.
 
 ## With one more week
 
-- **[CONFIRM: say whether you ran this with a key.]** Run the live AI check
-  with a real key (`scripts/check_policy.py` and the five sample resumes),
-  read every answer against the documents, and tune the prompts.
-- Make section 3 of the sample policy match the one-status-per-day attendance.
+- Make the screening prompt equally strict for every requirement (today
+  "partly" for one missing detail in one place, "supported" in another), and
+  run the live checks again on a paid tier, without the free tier's limits.
 - Move resume screening to a background job so HR does not wait, and allow
   more than 10 resumes.
 - Add half-day leave, an audit log of who changed what, and per-person
@@ -65,5 +69,4 @@ samples I made.
 - Decide what happens to requests still pending on 1 January (today they can
   still be approved and count against the old year).
 
-**[CONFIRM before submitting: time spent, and anything above you would phrase
-differently.]**
+Time spent: about X hours.
