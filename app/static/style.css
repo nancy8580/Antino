@@ -420,3 +420,30 @@ button[type="submit"].danger {
 .table-wrap {
   overflow-x: auto;
 }
+
+/* Dashboard */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.stat:hover {
+  border-color: #1f3a5f;
+}
+
+.stat .status {
+  align-self: flex-start;
+}

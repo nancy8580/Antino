@@ -732,6 +732,35 @@ saved.
 
 ---
 
+## 32. One dashboard page made of role cards, with counts computed live
+
+**Options considered:** three separate dashboard pages, one per role; one page
+that shows cards by role; storing daily summary counts in a table.
+
+**How they differ:** separate pages repeat the personal part (balances, today's
+status) three times. Stored summaries are fast but go stale whenever a mark or
+leave decision changes.
+
+**Why one page, live counts:** everyone sees their own card ("Me"); managers
+also get "My team" and HR gets "Company today". The counts come from the same
+functions the other pages use: HR's attendance numbers are counted from the
+day sheet's rows, the manager's "on leave today" from the same rows filtered
+to their reports, and "to decide" from the Team leave list. So the dashboard
+can never disagree with those pages. For 40 people this costs well under a
+second.
+
+**Rules worth knowing:**
+- Headcount counts active employees only.
+- Today's attendance counts people who had joined by today. On a weekend or
+  holiday they are not "not marked"; the page says how many have a day off.
+- "On leave today" means approved leave on a working day, the same rule as
+  the calendar (decision 30).
+
+**Downside:** the dashboard runs a few queries per person; for thousands of
+employees it would need a single grouped query or stored summaries.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient

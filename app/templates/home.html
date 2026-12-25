@@ -2,7 +2,62 @@
 
 {% block content %}
 <h1>Welcome, {{ user.name }}</h1>
-<p>You are signed in as <strong>{{ role_labels[user.role] }}</strong>
-   ({{ user.designation }}, {{ user.department }}).</p>
-<p class="muted">Today is {{ today.strftime("%A, %d %B %Y") }}.</p>
+<p class="muted">{{ role_labels[user.role] }} &middot; {{ user.designation }}, {{ user.department }}
+   &middot; Today is {{ today.strftime("%A, %d %B %Y") }}.</p>
+
+{% if company %}
+<section class="card">
+  <h2>Company today</h2>
+  <div class="stats">
+    <a class="stat" href="/employees"><span class="big-number">{{ company.headcount }}</span> Active employees</a>
+    <a class="stat" href="/team/leave"><span class="big-number">{{ company.pending }}</span> Leave requests to decide</a>
+  </div>
+  <h3>Attendance</h3>
+  {% if company.day_off %}
+  <p class="small muted">Today is a weekend or holiday for {{ company.day_off }} people, so they are not counted below.</p>
+  {% endif %}
+  <ul class="totals">
+    {% for kind, count in company.today.items() %}
+    <li><span class="day-key day-{{ kind }}"></span>{{ day_labels[kind] }}: <strong>{{ count }}</strong></li>
+    {% endfor %}
+  </ul>
+  <p><a href="/attendance/day">Open today's day sheet</a></p>
+</section>
+{% endif %}
+
+{% if team %}
+<section class="card">
+  <h2>My team</h2>
+  <div class="stats">
+    <div class="stat"><span class="big-number">{{ team.size }}</span> Direct reports</div>
+    <a class="stat" href="/team/leave"><span class="big-number">{{ team.pending }}</span> Leave requests to decide</a>
+  </div>
+  <h3>On leave today</h3>
+  {% if team.on_leave %}
+  <ul>{% for person in team.on_leave %}<li>{{ person.name }}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="muted">Nobody in your team is on leave today.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Me</h2>
+  <div class="stats">
+    {% for balance in me.balances %}
+    <a class="stat" href="/leave"><span class="big-number">{{ balance.available }}</span> {{ balance.leave_type|capitalize }} leave available</a>
+    {% endfor %}
+    <a class="stat" href="/attendance"><span class="status day-{{ me.today_kind }}">{{ day_labels[me.today_kind] }}</span> Today's attendance</a>
+  </div>
+  <h3>My pending requests</h3>
+  {% if me.pending %}
+  <ul>
+    {% for row in me.pending %}
+    <li>{{ row.leave_type|capitalize }}: {{ row.start_date|nice_date }}{% if row.end_date != row.start_date %} &ndash; {{ row.end_date|nice_date }}{% endif %} ({{ row.days }} day{% if row.days != 1 %}s{% endif %})</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No requests waiting for a decision. <a href="/leave">Apply for leave</a></p>
+  {% endif %}
+</section>
 {% endblock %}

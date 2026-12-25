@@ -89,24 +89,38 @@ def mark_many(day: date, statuses: dict[int, str], marker: sqlite3.Row) -> tuple
     return saved, problems
 
 
-def day_sheet(day: date) -> list[dict]:
-    """List everyone who was active and had joined by this day, with what the day is for them."""
+def _kind_on(connection: sqlite3.Connection, person: sqlite3.Row, day: date,
+             holiday_name: str | None) -> tuple[str | None, str]:
+    """Return one person's mark (or None) and what the day is for them (one of DAY_KINDS)."""
+    current = marks_between(connection, person["id"], day, day).get(day)
+    kind = attendance_rules.classify_day(
+        day, today=config.today(), join_date=date.fromisoformat(person["join_date"]), mark=current,
+        holiday_name=holiday_name, leave_type=approved_leave(connection, person["id"], day, day).get(day))
+    return current, kind
+
+
+def day_sheet(day: date, manager_id: int | None = None) -> list[dict]:
+    """List active people who had joined by this day, with what the day is for each.
+
+    With manager_id, only that manager's direct reports are listed (for the dashboard).
+    """
+    sql = ("SELECT id, name, employee_code, department, join_date FROM employees"
+           " WHERE is_active = 1 AND join_date <= ? AND (? IS NULL OR manager_id = ?)"
+           " ORDER BY department, name")
     with closing(db.connect()) as connection:
-        people = connection.execute(
-            "SELECT id, name, employee_code, department, join_date FROM employees"
-            " WHERE is_active = 1 AND join_date <= ? ORDER BY department, name",
-            (day.isoformat(),),
-        ).fetchall()
+        people = connection.execute(sql, (day.isoformat(), manager_id, manager_id)).fetchall()
         holiday_name = holidays.between(connection, day, day).get(day)
         rows = []
         for person in people:
-            current = marks_between(connection, person["id"], day, day).get(day)
-            leave = approved_leave(connection, person["id"], day, day).get(day)
-            kind = attendance_rules.classify_day(
-                day, today=config.today(), join_date=date.fromisoformat(person["join_date"]),
-                mark=current, holiday_name=holiday_name, leave_type=leave)
+            current, kind = _kind_on(connection, person, day, holiday_name)
             rows.append({"person": person, "mark": current, "kind": kind})
     return rows
+
+
+def status_on(employee: sqlite3.Row, day: date) -> str:
+    """Return what one day is for one person (one of DAY_KINDS), for their dashboard."""
+    with closing(db.connect()) as connection:
+        return _kind_on(connection, employee, day, holidays.between(connection, day, day).get(day))[1]
 
 
 def month_calendar(employee: sqlite3.Row, year: int, month: int) -> list[list[CalendarDay]]:
