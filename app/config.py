@@ -24,6 +24,15 @@ def data_dir() -> Path:
     return path
 
 
+def seed_dir() -> Path:
+    """Return the folder the first-run data is loaded from.
+
+    Exists so the sample files can be swapped for real ones (HRMS_SEED_DIR)
+    without touching the code, and so tests can load their own small files.
+    """
+    return Path(os.getenv("HRMS_SEED_DIR") or PROJECT_ROOT / "seed")
+
+
 def today() -> date:
     """Return today's date, or the date in HRMS_TODAY if it is set.
 

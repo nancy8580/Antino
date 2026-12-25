@@ -232,6 +232,74 @@ change, `scripts/make_sample_files.py` must be updated and rerun.
 
 ---
 
+## 12. Seed only when the database is empty; skip and report bad rows
+
+**Options considered:** (a) reload the seed files on every start; (b) load them
+only when there are no employees; (c) for bad rows: stop the whole load, skip
+silently, or skip and report each one.
+
+**How they differ:** reloading every start would wipe changes made in the app
+(a deactivated user would come back). Loading only into an empty database keeps
+data across restarts. Stopping on the first bad row makes a 40-row file
+unusable because of one typo; skipping silently hides the problem.
+
+**Why (b) with skip-and-report won:** data persists across restarts, and HR
+sees exactly which rows were skipped and why (`employees.csv row 4: '31/31/2026'
+is not a date we recognise...; row skipped`), with row numbers that match what
+Excel shows. A missing manager does not skip the employee; they are added
+without a manager and the problem is reported. The emptiness check runs inside
+the BEGIN IMMEDIATE transaction, so two copies of the app starting together
+cannot both seed.
+
+**Downside:** to reload changed seed files you must delete `data/hrms.db`.
+Problems are printed in the terminal at startup, not shown in the web page.
+
+---
+
+## 13. Seed file formats: day-first dates, .xlsx preferred over .csv
+
+**Options considered:** accept only one exact layout; recognise common column
+names and several date formats.
+
+**How they differ:** one exact layout is simpler code, but a real HR export
+would almost never match it. Recognising aliases (`Emp ID`, `Date of Joining`,
+`Reports To`) and formats (`2026-03-02`, `02/03/2026`, `2 Mar 2026`) means a
+typical spreadsheet loads as-is.
+
+**Why aliases won:** the brief asks for replaceable files. The alias lists are
+plain data at the top of `app/seed.py`, easy to extend. Dates are read **day
+first** because this is an Indian company: `03/04/2026` is 3 April. If both
+`employees.xlsx` and `employees.csv` exist, the spreadsheet wins, on the
+assumption that someone added it to replace the sample CSV.
+
+**Downside:** a US-style file (month first) would be misread when the day is
+12 or less, or rejected when it is over 12. ISO dates (`YYYY-MM-DD`) avoid
+this and are recommended in the README.
+
+---
+
+## 14. Password hashing with scrypt from the standard library
+
+**Options considered:** bcrypt (extra package), Argon2 (extra package,
+`argon2-cffi`), PBKDF2 or scrypt from Python's `hashlib`.
+
+**How they differ:** all four are deliberately slow password hashes. Argon2
+is the current recommendation; bcrypt is long established; both need compiled
+packages. PBKDF2 and scrypt are built into Python. scrypt is memory-hard
+(needs 16 MB per guess here), which makes guessing on graphics cards
+expensive; PBKDF2 is not.
+
+**Why scrypt won:** strong, memory-hard, and no extra dependency. Each hash
+has its own random salt and stores its settings (`scrypt$n$r$p$salt$hash`), so
+the cost can be raised later without breaking old passwords. Checking uses
+`hmac.compare_digest` so timing gives no hints.
+
+**Downside:** every hash takes tens of milliseconds by design, so seeding 40
+users takes about 2 seconds on first start. Tests avoid repeating this by
+seeding once per run and copying the database file.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient
