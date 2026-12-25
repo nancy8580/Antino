@@ -1089,6 +1089,50 @@ kept, which costs a little disk space.
 
 ---
 
+## 43. Uploads for screening, and one set of upload rules
+
+**One module for every upload (`app/uploads.py`).** The policy upload had its
+own checks; screening needed the same ones for three file types. Rather than
+copy them, both now use `check_file` and `save_if_readable`. The policy
+upload's messages became more specific as a result: a damaged PDF and a
+scanned PDF now get different messages instead of one combined one.
+
+**The checks:**
+- **Type by name and by content.** The name must end in .pdf, .docx or .txt,
+  and the first bytes must match: `%PDF-` for PDF, `PK` (a zip file) for DOCX,
+  and no zero bytes for text. The browser's "content type" is not trusted,
+  because the sender chooses it.
+- **Size:** at most 5 MB; the route reads at most one byte more than that.
+- **Readable text:** the file is saved to a holding folder and read back.
+  A scanned image has no text and is refused with "contains no text that can
+  be read (a scanned image needs OCR, which this app does not do)". Only a
+  readable file is moved into place, with `os.replace`.
+- **Safe names:** the folder part is dropped (both `/` and `\`), only
+  letters, digits, `.`, `-` and `_` are kept, hidden names and Windows device
+  names (`con`, `lpt1` ...) are changed, and long names are shortened. An
+  upload can never be written outside its folder. Removing a resume looks the
+  name up among the uploaded files, so a typed path such as `../hrms.db`
+  matches nothing.
+
+**Uploads replace the samples.** Options considered: add uploads next to the
+five samples, or use uploads instead of them. Instead won, because assessors
+testing their own resumes do not want five fictional people mixed in. "Go
+back to the sample files" deletes the uploads. A job description upload
+replaces the previous one, and the old file is removed only after the new one
+is saved.
+
+**At most 10 resumes,** because each is one AI call made while HR waits.
+
+**Several resumes in one upload, each checked on its own:** one bad file is
+reported by name and the good ones are still added.
+
+**Downside:** two different names that become the same safe name (for
+example `cv (1).pdf` and `cv_1_.pdf`) share one file, and the second replaces
+the first. Uploading does not screen automatically; HR clicks "Screen
+resumes", which then screens only the new files.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient

@@ -4,7 +4,7 @@ import pytest
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
 
-from app import llm
+from app import config, llm, uploads
 from app.services import policy_files
 
 SANA = "sana.qureshi@northwind.example"    # HR admin
@@ -161,17 +161,17 @@ def test_hr_can_go_back_to_the_sample_policy(log_in_as):
     ("policy.docx", b"PK\x03\x04 a word file", "Only PDF files can be uploaded"),
     ("policy.pdf", b"", "The file is empty."),
     ("policy.pdf", b"<html>not a pdf</html>", "is named .pdf but is not a real PDF file"),
-    ("policy.pdf", b"%PDF-1.7 then garbage that is not a pdf", "could not be read as a policy"),
+    ("policy.pdf", b"%PDF-1.7 then garbage that is not a pdf", "policy.pdf is not a readable PDF."),
 ])
 def test_bad_uploads_are_refused_and_the_old_policy_kept(log_in_as, name, data, message):
     page = upload(log_in_as(SANA), name, data).text
     assert message in page
     assert not policy_files.is_uploaded()
-    assert not list(policy_files.uploaded_path().parent.glob("*.tmp.pdf"))   # no leftover temp file
+    assert not list((config.data_dir() / "upload-check").glob("*"))   # no leftover temporary file
 
 
 def test_too_big_upload_is_refused(log_in_as, monkeypatch):
-    monkeypatch.setattr(policy_files, "MAX_UPLOAD_BYTES", 1024)
+    monkeypatch.setattr(uploads, "MAX_UPLOAD_BYTES", 1024)
     data = policy_pdf([("1. Long", "word " * 2000)])
     page = upload(log_in_as(SANA), "big.pdf", data).text
     assert "the limit is" in page
@@ -182,7 +182,7 @@ def test_pdf_with_no_text_is_refused(log_in_as):
     pdf = FPDF()
     pdf.add_page()
     page = upload(log_in_as(SANA), "scan.pdf", bytes(pdf.output())).text
-    assert "could not be read as a policy" in page
+    assert "scan.pdf contains no text that can be read (a scanned image needs OCR" in page
 
 
 @pytest.mark.parametrize("email", [KAVYA, RITU])

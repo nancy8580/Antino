@@ -90,7 +90,7 @@ def test_without_a_key_the_page_shows_ai_disabled(hr):
     page = hr.get("/screening").text
     assert "AI disabled" in page and "add LLM_API_KEY=your-key to the .env file" in page
     assert page.count("disabled>") >= 2                       # both buttons are switched off
-    assert "5 resumes." in page
+    assert "5 resumes\n     (samples)." in page
 
 
 def test_without_a_key_running_explains_instead_of_crashing(hr):

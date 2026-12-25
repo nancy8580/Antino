@@ -23,6 +23,7 @@ class ResumeColumn:
     state: str                       # "done", "failed", "not_screened" or "unreadable"
     message: str | None = None       # why it failed or could not be read
     results: dict[str, RequirementResult] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)   # lines that look like instructions to an AI
 
 
 @dataclass(frozen=True)
@@ -170,16 +171,22 @@ def run(rerun_all: bool = False) -> list[str]:
     return failed
 
 
-def column_for(resume: ScreeningFile, job_hash: str, model: str, runs: dict[str, str | None]) -> ResumeColumn:
-    """Describe one resume's column from what is saved."""
+def column_for(resume: ScreeningFile, key: tuple[str, str] | None,
+               runs: dict[str, str | None]) -> ResumeColumn:
+    """Describe one resume's column from what is saved; key is (job fingerprint, model), or None if AI is off.
+
+    The warning about instruction-like lines is plain Python, so it is shown
+    even before screening and without an API key.
+    """
+    warnings = screening.instruction_lines(resume.text)
     if resume.problem:
-        return ResumeColumn(resume.name, "unreadable", resume.problem)
-    if resume.content_hash not in runs:
-        return ResumeColumn(resume.name, "not_screened")
+        return ResumeColumn(resume.name, "unreadable", resume.problem, warnings=warnings)
+    if key is None or resume.content_hash not in runs:
+        return ResumeColumn(resume.name, "not_screened", warnings=warnings)
     error = runs[resume.content_hash]
     if error is not None:
-        return ResumeColumn(resume.name, "failed", error)
-    return ResumeColumn(resume.name, "done", results=saved_results(job_hash, model, resume.content_hash))
+        return ResumeColumn(resume.name, "failed", error, warnings=warnings)
+    return ResumeColumn(resume.name, "done", results=saved_results(*key, resume.content_hash), warnings=warnings)
 
 
 def overview() -> Overview:
@@ -187,11 +194,11 @@ def overview() -> Overview:
     resumes = screening_files.load_resumes()
     try:
         job = screening_files.load_job()
-        model = current_model()
     except DocumentError as error:
-        return Overview(None, str(error), [], [ResumeColumn(r.name, "not_screened") for r in resumes])
-    except llm.LLMDisabled:
-        return Overview(job.name, None, [], [ResumeColumn(r.name, "not_screened") for r in resumes])
-    runs = saved_runs(job.content_hash, model)
-    return Overview(job.name, None, saved_requirements(job.content_hash, model),
-                    [column_for(resume, job.content_hash, model, runs) for resume in resumes])
+        return Overview(None, str(error), [], [column_for(resume, None, {}) for resume in resumes])
+    settings = config.llm_settings()
+    if settings is None:
+        return Overview(job.name, None, [], [column_for(resume, None, {}) for resume in resumes])
+    key = (job.content_hash, settings.model)
+    runs = saved_runs(*key)
+    return Overview(job.name, None, saved_requirements(*key), [column_for(resume, key, runs) for resume in resumes])

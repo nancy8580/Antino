@@ -4,14 +4,10 @@ The sample policy lives in seed/policy.pdf. An uploaded policy is saved as
 data/policy.pdf (data/ is not in git) and is used instead until HR resets it.
 """
 
-import os
 from pathlib import Path
 
-from app import config
+from app import config, uploads
 from app.documents import DocumentError, Section, read_pages, split_sections
-
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024   # 5 MB: far more than a text policy needs
-PDF_SIGNATURE = b"%PDF-"            # every real PDF file starts with these bytes
 
 
 def sample_path() -> Path:
@@ -46,42 +42,14 @@ def current_sections() -> list[Section]:
     return split_sections(read_pages(path))
 
 
-def check_upload(filename: str, data: bytes) -> None:
-    """Refuse anything that is not a reasonably sized, real PDF.
-
-    The file name must end in .pdf and the content must start with the PDF
-    signature. The browser's own "content type" label is not trusted, because
-    the sender chooses it.
-    """
-    if not filename.lower().endswith(".pdf"):
-        raise DocumentError("Only PDF files can be uploaded as the policy.")
-    if not data:
-        raise DocumentError("The file is empty.")
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise DocumentError(f"The file is {len(data) / 1024 / 1024:.1f} MB; the limit is "
-                            f"{MAX_UPLOAD_BYTES // 1024 // 1024} MB.")
-    if not data.startswith(PDF_SIGNATURE):
-        raise DocumentError(f"{filename} is named .pdf but is not a real PDF file.")
-
-
 def save_upload(filename: str, data: bytes) -> list[Section]:
-    """Check and save HR's policy, replacing the one in use only if it can be read.
+    """Check and save HR's policy; it replaces the one in use only if its text can be read.
 
-    The file is written under a temporary name and read back first; only a
-    readable policy replaces the current one (os.replace swaps it in one step),
-    so a bad upload never leaves the assistant without a policy.
+    A bad upload never leaves the assistant without a policy (see
+    uploads.save_if_readable).
     """
-    check_upload(filename, data)
-    temporary = uploaded_path().with_name("policy-upload.tmp.pdf")
-    temporary.write_bytes(data)
-    try:
-        sections = split_sections(read_pages(temporary))
-    except DocumentError:
-        temporary.unlink()
-        raise DocumentError(f"{filename} could not be read as a policy: it has no text a "
-                            f"computer can read, or the PDF is damaged.") from None
-    os.replace(temporary, uploaded_path())
-    return sections
+    uploads.check_file(filename, data, (".pdf",), "the policy")
+    return split_sections(uploads.save_if_readable(filename, data, uploaded_path()))
 
 
 def reset_to_sample() -> None:

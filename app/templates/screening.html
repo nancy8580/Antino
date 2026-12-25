@@ -18,14 +18,31 @@
 </section>
 {% endif %}
 
+{% set flagged = overview.columns|selectattr("warnings")|list %}
+{% if flagged %}
+<section class="card warning-card" role="alert">
+  <h2><span class="status status-pending">Warning</span> Text that looks like instructions to an AI</h2>
+  <p>These lines were found in a resume. They were removed before the AI read it, so they cannot change any
+     result, but you may want to know they were there.</p>
+  {% for column in flagged %}
+  <p><strong>{{ column.name }}</strong></p>
+  <ul>
+    {% for line in column.warnings %}<li><q>{{ line }}</q></li>{% endfor %}
+  </ul>
+  {% endfor %}
+</section>
+{% endif %}
+
 <section class="card">
-  <h2>Files</h2>
+  <h2>Screening</h2>
   {% if overview.job_problem %}
   <p class="error" role="alert">{{ overview.job_problem }}</p>
   {% else %}
-  <p>Job description: <strong>{{ overview.job_name }}</strong></p>
+  <p>Job description: <strong>{{ overview.job_name }}</strong>
+     ({{ "uploaded by HR" if uploaded_job else "sample" }})</p>
   {% endif %}
-  <p>{{ overview.columns|length }} resume{{ "" if overview.columns|length == 1 else "s" }}.
+  <p>{{ overview.columns|length }} resume{{ "" if overview.columns|length == 1 else "s" }}
+     ({{ "uploaded by HR" if uploaded_resumes else "samples" }}).
      {% if ai_enabled and not overview.job_problem %}
        {% if overview.waiting %}{{ overview.waiting }} waiting to be screened.{% else %}All screened.{% endif %}
      {% endif %}</p>
@@ -53,7 +70,8 @@
       <thead>
         <tr>
           <th scope="col">Requirement</th>
-          {% for column in overview.columns %}<th scope="col">{{ column.name }}</th>{% endfor %}
+          {% for column in overview.columns %}<th scope="col">{{ column.name }}{% if column.warnings %}
+            <span class="status status-pending">Warning</span>{% endif %}</th>{% endfor %}
         </tr>
       </thead>
       <tbody>
@@ -101,6 +119,43 @@
   </ul>
 </section>
 {% endif %}
+
+<section class="card">
+  <h2>Change the files</h2>
+  <p class="small muted">PDF, DOCX or TXT with selectable text, up to {{ max_upload_mb }} MB each. A scanned image
+     has no text to read and is refused. Uploaded files replace the samples until you go back to them.</p>
+
+  <form method="post" action="/screening/job" enctype="multipart/form-data">
+    <label for="job_file">Replace the job description</label>
+    <input id="job_file" name="job_file" type="file" accept=".pdf,.docx,.txt" required>
+    <button type="submit">Upload job description</button>
+  </form>
+
+  <form method="post" action="/screening/resumes" enctype="multipart/form-data">
+    <label for="resume_files">Add resumes <span class="optional">(up to {{ max_resumes }} in all; one or more files)</span></label>
+    <input id="resume_files" name="resume_files" type="file" accept=".pdf,.docx,.txt" multiple required>
+    <button type="submit">Upload resumes</button>
+  </form>
+
+  {% if uploaded_resumes %}
+  <h3>Uploaded resumes</h3>
+  <ul class="file-list">
+    {% for column in overview.columns %}
+    <li>{{ column.name }}
+      <form method="post" action="/screening/resumes/remove" class="inline-form">
+        <input type="hidden" name="name" value="{{ column.name }}">
+        <button type="submit" class="small-button">Remove<span class="visually-hidden"> {{ column.name }}</span></button>
+      </form></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if uploaded_job or uploaded_resumes %}
+  <form method="post" action="/screening/reset">
+    <button type="submit" class="small-button">Go back to the sample files</button>
+  </form>
+  {% endif %}
+</section>
 
 {% include "_ai_parts.html" %}
 {% endblock %}

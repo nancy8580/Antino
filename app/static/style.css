@@ -507,4 +507,8 @@ textarea[disabled] { background: var(--page); }
   font-size: 0.9rem;
 }
 .ai-parts summary { cursor: pointer; font-weight: 600; }
+.warning-card { border-left: 4px solid var(--warn-ink); }
+.file-list { padding-left: 1.2rem; }
+.file-list li { margin-bottom: 0.4rem; }
+.inline-form { display: inline; margin-left: 0.5rem; }
 

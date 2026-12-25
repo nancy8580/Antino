@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from app import llm, policy_assistant
+from app import llm, policy_assistant, uploads
 from app.documents import DocumentError, Section
 from app.exceptions import RuleError
 from app.flash import flash, pop_flash
@@ -45,7 +45,7 @@ def render_policy_page(request: Request, user: sqlite3.Row, question: str = "",
         "file_problem": file_problem,
         "uploaded": policy_files.is_uploaded(),
         "is_hr": user["role"] == "hr_admin",
-        "max_upload_mb": policy_files.MAX_UPLOAD_BYTES // 1024 // 1024,
+        "max_upload_mb": uploads.MAX_UPLOAD_BYTES // 1024 // 1024,
     }
     return templates.TemplateResponse(request, "policy.html", context, status_code=400 if error else 200)
 
@@ -79,7 +79,7 @@ def upload_policy(request: Request, user: sqlite3.Row = Depends(hr_only),
     if policy_file is None or not policy_file.filename:
         flash(request, "Choose a PDF file to upload.", "error")
         return RedirectResponse("/policy", status_code=303)
-    data = policy_file.file.read(policy_files.MAX_UPLOAD_BYTES + 1)
+    data = policy_file.file.read(uploads.MAX_UPLOAD_BYTES + 1)
     try:
         sections = policy_files.save_upload(policy_file.filename, data)
         flash(request, f"New policy in use: {policy_file.filename}, {len(sections)} sections found.")
