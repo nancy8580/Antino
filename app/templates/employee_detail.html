@@ -105,6 +105,7 @@
 <section class="card">
   <h2>Leave history</h2>
   {% if leave_history %}
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Dates</th><th>Type</th><th>Days</th><th>Status</th><th>Note</th></tr></thead>
     <tbody>
@@ -119,8 +120,9 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">No leave requests yet.</p>
+  <p class="empty">No leave requests yet.</p>
   {% endif %}
 </section>
 {% endblock %}

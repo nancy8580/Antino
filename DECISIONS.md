@@ -761,6 +761,55 @@ employees it would need a single grouped query or stored summaries.
 
 ---
 
+## 33. Design: hand-written CSS with named colours, no framework
+
+**Options considered:** a CSS framework (Bootstrap, Pico) copied into
+`static/`; the single hand-written stylesheet, reorganised around CSS custom
+properties (`--brand`, `--good-bg`, ...).
+
+**How they differ:** a framework gives a polished look quickly but adds
+thousands of lines nobody on the team wrote or can explain, and CDN links are
+not allowed. One stylesheet of about 450 lines can be read end to end.
+
+**Why hand-written:** every rule can be explained, and naming each colour once
+means a status looks the same everywhere: "Approved" leave and a "Present"
+day share the same green. The pass also removed duplicated rules that had
+built up across prompts.
+
+**What the pass covers:**
+- Status is never colour alone: every pill and calendar cell writes its word.
+- `:focus-visible` gives every link, button and field a thick yellow outline
+  for keyboard users; a "Skip to content" link appears on the first Tab.
+- The current page is marked in the navigation with `aria-current="page"`.
+- On a phone (under 640px) the navigation wraps below the brand, cards get
+  less padding, and wide tables scroll sideways inside their card.
+- Empty lists show a dashed box saying what will appear there, often with
+  the next step ("Apply for leave").
+- Error pages say what happened in plain words, for 400, 403, 404 and 500.
+
+**Downside:** no design system or component library; a much larger app
+would want one.
+
+---
+
+## 34. Friendly pages for malformed requests and crashes
+
+**Options considered:** FastAPI's defaults (JSON for a malformed address such
+as `/employees/abc`, a bare "Internal Server Error" for a crash); HTML handlers
+for both.
+
+**How they differ:** the defaults are fine for an API but confusing in a
+browser, and the JSON lists internal field names.
+
+**Why handlers:** `RequestValidationError` now shows a 400 page, and any
+unexpected exception shows a calm 500 page. The crash details go to the server
+log only, never to the page; a test checks the exception text does not appear.
+
+**Downside:** a developer debugging in the browser sees less; they read the
+server log instead.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient
@@ -814,3 +863,40 @@ employees it would need a single grouped query or stored summaries.
 - **The fix:** the setup step now asserts exactly `303` (the request was
   saved) before the real check, which expects `400` with the balance message
   and every typed value kept.
+
+### A blanket find-and-replace restyled text that was not an empty state
+
+- **What was wrong:** in the design pass the AI changed every
+  `<p class="muted">` in six templates to the new dashed "empty state" box in
+  one scripted replace. Three of those paragraphs were not empty states (the
+  dashboard's subtitle, "days available" under a balance, and the Team leave
+  introduction), so they would have been drawn as dashed boxes.
+- **How it was caught:** reviewing the list of changed lines (`grep "empty"`)
+  before running the tests.
+- **The fix:** those three lines were set back to `muted` by line number; only
+  real "nothing here yet" messages use `empty`. Fixed before the commit.
+
+### Three test expectations written wrong
+
+- **What was wrong:** while writing the Prompt 4 tests the AI guessed three
+  expected values instead of working them out: a date as "Mon 02 Mar 2026"
+  (the app writes "Mon 2 Mar 2026"); "Not marked: 1" for April when 7 April
+  and today (8 April) are both unmarked, which makes 2 (the AI's own comment
+  on that line said so); and an apostrophe typed into a template expected as
+  `&#39;`, although Jinja escapes only inserted values, not template text.
+- **How it was caught:** each test failed on its first run, and the failure
+  message showed the real value.
+- **The fix:** the code was right each time; the expected values were
+  corrected. The lesson: work out expected numbers by hand from the sample
+  data before writing the assertion.
+
+### The first schema-upgrade test used a fake table
+
+- **What was wrong:** to test adding `address` and `emergency_contact` to an
+  older database, the AI first built a two-column `employees` table by hand.
+  `init_db()` then failed creating an index on `manager_id`, a column the fake
+  table lacked, so the test was checking a database that could never exist.
+- **How it was caught:** the test failed with "no such column: manager_id".
+- **The fix:** the test now builds the old database from the real `SCHEMA`
+  with only the two new columns removed, then checks they are added and the
+  existing row is kept.

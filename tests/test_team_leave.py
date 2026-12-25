@@ -38,7 +38,7 @@ def status_of(request_id: int) -> str:
 def test_employee_cannot_open_team_leave(log_in_as):
     response = log_in_as(RITU).get("/team/leave")
     assert response.status_code == 403
-    assert "Not allowed" in response.text
+    assert "This is not available to you" in response.text
 
 
 def test_team_link_shown_only_to_managers_and_hr(log_in_as, client):

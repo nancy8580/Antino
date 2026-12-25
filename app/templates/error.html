@@ -4,8 +4,11 @@
 
 {% block content %}
 <section class="card narrow">
-  <h1>{% if status == 403 %}Not allowed{% elif status == 404 %}Page not found{% else %}Something went wrong{% endif %}</h1>
+  <p class="muted small">Error {{ status }}</p>
+  <h1>{% if status == 403 %}This is not available to you{% elif status == 404 %}We could not find that page{% elif status == 400 %}That request did not look right{% else %}Something went wrong{% endif %}</h1>
   <p>{{ message }}</p>
-  <p><a href="/">Back to home</a></p>
+  {% if status == 403 %}<p class="small muted">If you think you should have access, ask HR.</p>{% endif %}
+  {% if status == 404 %}<p class="small muted">The link may be old, or the address may have a typo.</p>{% endif %}
+  <p><a class="button" href="/">Back to home</a></p>
 </section>
 {% endblock %}

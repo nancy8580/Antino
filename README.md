@@ -37,6 +37,17 @@ Any email in `seed/employees.csv` works with the same password. This shared
 password exists only for the demo; a real deployment would give each person
 their own.
 
+## What each role can do
+
+| | Employee | Manager | HR admin |
+|---|---|---|---|
+| Dashboard | own balances, today's status, pending requests | + team size, who is on leave, approvals waiting | + headcount, today's attendance for everyone |
+| Employee records | open own; edit phone, address, emergency contact, password | same as employee | search, add, edit, assign manager, deactivate, reactivate |
+| Attendance | mark self, today only; own calendar | same as employee | mark or correct any past day, day sheet for everyone, any calendar |
+| Leave | apply, cancel, history | + approve or reject direct reports | + approve or reject anyone but themselves |
+
+Every rule is checked on the server; hiding a button is never the only guard.
+
 ## Leave rules
 
 - Casual: 12 days a year, credited 1 day on the 1st of each month; only days

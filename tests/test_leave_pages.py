@@ -118,4 +118,4 @@ def test_cancel_back_link_cannot_point_to_another_site(log_in_as):
 def test_unknown_page_shows_friendly_404(client):
     response = client.get("/no-such-page")
     assert response.status_code == 404
-    assert "Page not found" in response.text
+    assert "We could not find that page" in response.text

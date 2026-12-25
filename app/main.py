@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -34,6 +35,8 @@ def create_app() -> FastAPI:
     app.add_exception_handler(security.LoginRequired, security.redirect_to_login)
     app.add_exception_handler(StarletteHTTPException, errors.http_error_page)
     app.add_exception_handler(NotAllowed, errors.not_allowed_page)
+    app.add_exception_handler(RequestValidationError, errors.bad_request_page)
+    app.add_exception_handler(Exception, errors.server_error_page)
     app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
     app.include_router(auth.router)
     app.include_router(home.router)

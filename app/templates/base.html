@@ -7,16 +7,18 @@
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% macro nav_link(href, label) %}<a href="{{ href }}"{% if request.url.path == href %} aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
   <header class="site-header">
     <a class="brand" href="/">Northwind Labs HRMS</a>
     {% if user %}
-    <nav class="main-nav">
-      <a href="/">Home</a>
-      <a href="/attendance">Attendance</a>
-      <a href="/leave">My leave</a>
-      {% if user.role in ("manager", "hr_admin") %}<a href="/team/leave">Team leave</a>{% endif %}
-      {% if user.role == "hr_admin" %}<a href="/attendance/day">Day sheet</a><a href="/employees">Employees</a>{% endif %}
-      <a href="/employees/{{ user.id }}">My profile</a>
+    <nav class="main-nav" aria-label="Main">
+      {{ nav_link("/", "Home") }}
+      {{ nav_link("/attendance/" ~ user.id, "Attendance") }}
+      {{ nav_link("/leave", "My leave") }}
+      {% if user.role in ("manager", "hr_admin") %}{{ nav_link("/team/leave", "Team leave") }}{% endif %}
+      {% if user.role == "hr_admin" %}{{ nav_link("/attendance/day", "Day sheet") }}{{ nav_link("/employees", "Employees") }}{% endif %}
+      {{ nav_link("/employees/" ~ user.id, "My profile") }}
     </nav>
     <div class="user-menu">
       <span>{{ user.name }} &middot; {{ role_labels[user.role] }}</span>
@@ -26,7 +28,7 @@
     </div>
     {% endif %}
   </header>
-  <main class="content">
+  <main class="content" id="main" tabindex="-1">
     {% if flash %}
     <p class="flash flash-{{ flash.kind }}" role="status">{{ flash.text }}</p>
     {% endif %}

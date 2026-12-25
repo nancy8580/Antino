@@ -12,6 +12,7 @@
 <section class="card">
   <h2>Waiting for a decision ({{ pending|length }})</h2>
   {% if pending %}
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Employee</th><th>Dates</th><th>Type</th><th>Days</th><th>Reason</th><th>Decision</th></tr></thead>
     <tbody>
@@ -34,14 +35,16 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">Nothing is waiting for you.</p>
+  <p class="empty">Nothing is waiting for you.</p>
   {% endif %}
 </section>
 
 <section class="card">
   <h2>Already decided</h2>
   {% if decided %}
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Employee</th><th>Dates</th><th>Type</th><th>Days</th><th>Status</th><th></th></tr></thead>
     <tbody>
@@ -67,8 +70,9 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">No decided requests yet.</p>
+  <p class="empty">No decided requests yet.</p>
   {% endif %}
 </section>
 {% endblock %}

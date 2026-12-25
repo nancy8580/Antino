@@ -21,6 +21,7 @@
 <section class="card">
   <h2>{{ results|length }} {% if results|length == 1 %}person{% else %}people{% endif %}</h2>
   {% if results %}
+  <div class="table-wrap">
   <table>
     <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Manager</th><th>Role</th><th>Status</th></tr></thead>
     <tbody>
@@ -37,8 +38,9 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">Nobody matches "{{ q }}". Try part of a name, an ID like NW019, or a department.</p>
+  <p class="empty">Nobody matches "{{ q }}". Try part of a name, an ID like NW019, or a department.</p>
   {% endif %}
 </section>
 {% endblock %}

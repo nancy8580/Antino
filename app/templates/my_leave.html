@@ -52,6 +52,7 @@
 <section class="card">
   <h2>My requests</h2>
   {% if history %}
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Dates</th><th>Type</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead>
     <tbody>
@@ -78,8 +79,9 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">You have not requested any leave yet.</p>
+  <p class="empty">You have not requested any leave yet.</p>
   {% endif %}
 </section>
 
@@ -90,7 +92,7 @@
     {% for holiday in holidays %}<li><strong>{{ holiday.holiday_date|nice_date }}</strong> &ndash; {{ holiday.name }}</li>{% endfor %}
   </ul>
   {% else %}
-  <p class="muted">No holidays have been published for {{ year }}.</p>
+  <p class="empty">No holidays have been published for {{ year }}.</p>
   {% endif %}
 </section>
 

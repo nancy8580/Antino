@@ -36,7 +36,7 @@
   {% if team.on_leave %}
   <ul>{% for person in team.on_leave %}<li>{{ person.name }}</li>{% endfor %}</ul>
   {% else %}
-  <p class="muted">Nobody in your team is on leave today.</p>
+  <p class="empty">Nobody in your team is on leave today.</p>
   {% endif %}
 </section>
 {% endif %}
@@ -57,7 +57,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="muted">No requests waiting for a decision. <a href="/leave">Apply for leave</a></p>
+  <p class="empty">No requests waiting for a decision. <a href="/leave">Apply for leave</a></p>
   {% endif %}
 </section>
 {% endblock %}

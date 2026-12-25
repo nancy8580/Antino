@@ -1,51 +1,121 @@
-/* The single stylesheet for the whole app. */
+/* The single stylesheet for the whole app.
+   Colours are named once here and reused, so the look stays consistent.
+   Every status colour is paired with its name written in text, so nothing
+   depends on colour alone. */
+
+:root {
+  --ink: #1f2933;
+  --muted: #52606d;
+  --line: #d9e2ec;
+  --line-strong: #9aa5b1;
+  --page: #f5f7fa;
+  --surface: #ffffff;
+  --brand: #1f3a5f;
+  --brand-dark: #152a45;
+  --focus: #f0b429;
+
+  --good-bg: #e3f9e5;    --good-ink: #0e5814;    --good-line: #a3d9a5;
+  --warn-bg: #fff3c4;    --warn-ink: #7a5a06;
+  --bad-bg: #fde8e8;     --bad-ink: #9b1c1c;     --bad-line: #f8b4b4;
+  --info-bg: #e0e8f9;    --info-ink: #1d3a8a;
+  --holiday-bg: #f3e8ff; --holiday-ink: #5b2a86;
+  --quiet-bg: #eef1f4;   --quiet-ink: #3e4c59;
+
+  --radius: 6px;
+}
+
+/* ---- Base ---------------------------------------------------------------- */
 
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #1f2933;
-  background: #f5f7fa;
+  color: var(--ink);
+  background: var(--page);
   line-height: 1.5;
 }
 
+h1 { font-size: 1.6rem; margin: 0 0 0.75rem; }
+h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
+h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+
+a { color: var(--brand); }
+
+/* A clear, thick outline for keyboard users on every focusable element. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* "Skip to content" link: off screen until a keyboard user tabs to it. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  color: var(--brand);
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+.skip-link:focus { top: 0.5rem; }
+
+/* ---- Header and navigation -------------------------------------------------- */
+
 .site-header {
-  background: #1f3a5f;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
   padding: 0.75rem 1.5rem;
+  background: var(--brand);
+  color: #ffffff;
 }
 
 .brand {
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 
-.content {
-  max-width: 960px;
-  margin: 2rem auto;
-  padding: 0 1.5rem;
-}
-
-.muted {
-  color: #616e7c;
-}
-
-/* Header: brand on the left, signed-in user on the right */
-.site-header {
+.main-nav {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-right: auto;
 }
+
+.main-nav a {
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.main-nav a:hover { border-bottom-color: #ffffff; }
+.main-nav a[aria-current="page"] { border-bottom-color: var(--focus); font-weight: 600; }
 
 .user-menu {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   align-items: center;
   color: #d9e2ec;
 }
 
-.user-menu form {
-  margin: 0;
-}
+.user-menu form { margin: 0; }
 
 .link-button {
   background: none;
@@ -57,18 +127,43 @@ body {
   padding: 0;
 }
 
-/* Cards and forms */
+/* ---- Page layout and cards --------------------------------------------------- */
+
+.content {
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+.content:focus { outline: none; }
+
 .card {
-  background: #ffffff;
-  border: 1px solid #d9e2ec;
-  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: 1.5rem;
 }
 
+section.card,
+form.card { margin-bottom: 1.5rem; }
+
 .narrow {
-  max-width: 380px;
+  max-width: 420px;
   margin: 3rem auto;
 }
+
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.page-heading h1 { margin: 0; }
+
+/* ---- Forms ------------------------------------------------------------------- */
 
 label {
   display: block;
@@ -76,166 +171,43 @@ label {
   font-weight: 600;
 }
 
-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.5rem;
-  margin-top: 0.25rem;
-  border: 1px solid #9aa5b1;
-  border-radius: 4px;
-  font: inherit;
-}
+.optional { font-weight: 400; color: var(--muted); }
 
-button[type="submit"]:not(.link-button) {
-  margin-top: 1.25rem;
-  padding: 0.6rem 1.2rem;
-  background: #1f3a5f;
-  color: #ffffff;
-  border: none;
-  border-radius: 4px;
-  font: inherit;
-  cursor: pointer;
-}
-
-.error {
-  background: #fde8e8;
-  color: #9b1c1c;
-  border: 1px solid #f8b4b4;
-  border-radius: 4px;
-  padding: 0.6rem 0.8rem;
-}
-
-/* Navigation */
-.main-nav {
-  display: flex;
-  gap: 1.25rem;
-  margin-right: auto;
-  margin-left: 2rem;
-}
-
-.main-nav a {
-  color: #ffffff;
-  text-decoration: none;
-}
-
-.main-nav a:hover {
-  text-decoration: underline;
-}
-
-/* Messages */
-.flash {
-  border-radius: 4px;
-  padding: 0.6rem 0.8rem;
-}
-
-.flash-success {
-  background: #e3f9e5;
-  color: #0e5814;
-  border: 1px solid #a3d9a5;
-}
-
-.flash-error {
-  background: #fde8e8;
-  color: #9b1c1c;
-  border: 1px solid #f8b4b4;
-}
-
-.preview {
-  min-height: 1.5em;
-  margin: 0.75rem 0 0;
-}
-
-.preview-ok {
-  color: #0e5814;
-}
-
-.preview-problem {
-  color: #9b1c1c;
-}
-
-/* Leave page layout */
-section.card {
-  margin-bottom: 1.5rem;
-}
-
-.balances {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: flex-start;
-  margin-bottom: 1.5rem;
-}
-
-.balance {
-  min-width: 200px;
-}
-
-.balance h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.big-number {
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin: 0.25rem 0 0;
-}
-
-.balance .muted {
-  margin-top: 0;
-}
-
-.small {
-  font-size: 0.875rem;
-}
-
-.form-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.form-row > div {
-  flex: 1;
-  min-width: 160px;
-}
-
+input,
 select,
 textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 0.5rem;
   margin-top: 0.25rem;
-  border: 1px solid #9aa5b1;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  text-align: left;
-  padding: 0.5rem;
-  border-bottom: 1px solid #e4e7eb;
-  vertical-align: top;
-}
-
-.status {
+button[type="submit"]:not(.link-button),
+a.button {
   display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  margin-top: 1.25rem;
+  padding: 0.6rem 1.2rem;
+  background: var(--brand);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.status-pending { background: #fff3c4; color: #8d6708; }
-.status-approved { background: #e3f9e5; color: #0e5814; }
-.status-rejected { background: #fde8e8; color: #9b1c1c; }
-.status-cancelled { background: #e4e7eb; color: #3e4c59; }
+a.button { margin-top: 0; }
+
+button[type="submit"]:not(.link-button):hover,
+a.button:hover { background: var(--brand-dark); }
+
+button[type="submit"].danger,
+button[type="submit"].reject { background: var(--bad-ink); }
 
 button[type="submit"].small-button {
   margin-top: 0;
@@ -243,12 +215,44 @@ button[type="submit"].small-button {
   font-size: 0.875rem;
 }
 
-.holiday-list {
-  columns: 2;
-  padding-left: 1.2rem;
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: flex-end;
 }
 
-/* Team leave decisions */
+.form-row > div {
+  flex: 1;
+  min-width: 160px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 1rem;
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.search-row #q { flex: 1; min-width: 200px; }
+.search-row button[type="submit"] { margin-top: 0.25rem; }
+
+.checkbox {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0;
+  font-weight: 400;
+}
+
+.checkbox input { width: auto; margin: 0; }
+
 .decision-form {
   display: flex;
   flex-wrap: wrap;
@@ -263,38 +267,49 @@ button[type="submit"].small-button {
   margin-top: 0;
 }
 
-button[type="submit"].reject {
-  background: #9b1c1c;
+/* ---- Messages ------------------------------------------------------------------ */
+
+.flash,
+.error {
+  border-radius: 4px;
+  padding: 0.6rem 0.8rem;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+.flash-success { background: var(--good-bg); color: var(--good-ink); border: 1px solid var(--good-line); }
+
+.flash-error,
+.error { background: var(--bad-bg); color: var(--bad-ink); border: 1px solid var(--bad-line); }
+
+.preview { min-height: 1.5em; margin: 0.75rem 0 0; }
+.preview-ok { color: var(--good-ink); }
+.preview-problem { color: var(--bad-ink); }
+
+/* ---- Tables -------------------------------------------------------------------- */
+
+/* Wide tables scroll sideways inside their card on a phone instead of
+   making the whole page wider than the screen. */
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-/* Employee pages */
-.page-heading {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
+th,
+td {
+  text-align: left;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0 1rem;
+thead th {
+  font-size: 0.85rem;
+  color: var(--muted);
+  border-bottom: 2px solid var(--line);
 }
 
-.optional {
-  font-weight: 400;
-  color: #616e7c;
-}
+tbody tr:hover { background: #f9fbfd; }
 
 .details {
   display: grid;
@@ -303,58 +318,61 @@ button[type="submit"].reject {
   margin: 0 0 1rem;
 }
 
-.details dt {
+.details dt { font-weight: 600; }
+.details dd { margin: 0; }
+
+/* ---- Status pills and calendar days: text label plus colour ------------------------ */
+
+.status {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.details dd {
-  margin: 0;
-}
+.status-pending,
+.day-half_day { background: var(--warn-bg); color: var(--warn-ink); }
 
-.search-row {
+.status-approved,
+.day-present { background: var(--good-bg); color: var(--good-ink); }
+
+.status-rejected,
+.day-absent { background: var(--bad-bg); color: var(--bad-ink); }
+
+.status-cancelled,
+.day-weekend { background: var(--quiet-bg); color: var(--quiet-ink); }
+
+.day-leave { background: var(--info-bg); color: var(--info-ink); }
+.day-holiday { background: var(--holiday-bg); color: var(--holiday-ink); }
+.day-not_marked { background: var(--surface); color: var(--muted); }
+
+/* ---- Leave page ------------------------------------------------------------------ */
+
+.balances {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
 }
 
-.search-row input[type="search"],
-.search-row #q {
-  flex: 1;
-  min-width: 200px;
+.balance { min-width: 200px; }
+.balance h2 { margin: 0; font-size: 1.1rem; }
+.balance .muted { margin-top: 0; }
+
+.big-number {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0.25rem 0 0;
 }
 
-.search-row button[type="submit"] {
-  margin-top: 0.25rem;
-}
+.holiday-list { columns: 2; padding-left: 1.2rem; }
 
-.checkbox {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  margin: 0;
-  font-weight: 400;
-}
+/* ---- Attendance calendar ------------------------------------------------------------ */
 
-.checkbox input {
-  width: auto;
-  margin: 0;
-}
-
-a.button {
-  display: inline-block;
-  padding: 0.6rem 1.2rem;
-  background: #1f3a5f;
-  color: #ffffff;
-  border-radius: 4px;
-  text-decoration: none;
-}
-
-button[type="submit"].danger {
-  background: #9b1c1c;
-}
-
-/* Attendance: each kind of day has a colour AND its name written in the cell */
 .month-nav {
   display: flex;
   align-items: center;
@@ -362,43 +380,25 @@ button[type="submit"].danger {
   gap: 1rem;
 }
 
-.calendar {
-  table-layout: fixed;
-}
+.month-nav h2 { margin: 0; }
+
+.calendar { table-layout: fixed; min-width: 560px; }
 
 .calendar td {
   height: 4.2rem;
-  vertical-align: top;
   padding: 0.35rem;
+  border: 1px solid var(--line);
 }
 
-.day-number {
-  display: block;
-  font-weight: 600;
-}
+.day-number { display: block; font-weight: 600; }
+.day-label { display: block; font-size: 0.8rem; }
 
-.day-label {
-  display: block;
-  font-size: 0.8rem;
-}
-
-.other-month {
-  color: #9aa5b1;
-  background: #f5f7fa;
-}
+.calendar .other-month { color: var(--line-strong); background: var(--page); }
 
 .is-today {
-  outline: 3px solid #1f3a5f;
+  outline: 3px solid var(--brand);
   outline-offset: -3px;
 }
-
-.day-present { background: #e3f9e5; color: #0e5814; }
-.day-half_day { background: #fff3c4; color: #8d6708; }
-.day-absent { background: #fde8e8; color: #9b1c1c; }
-.day-leave { background: #e0e8f9; color: #1d3a8a; }
-.day-holiday { background: #f3e8ff; color: #5b2a86; }
-.day-weekend { background: #eef1f4; color: #52606d; }
-.day-not_marked { background: #ffffff; color: #52606d; }
 
 .totals {
   display: flex;
@@ -413,15 +413,12 @@ button[type="submit"].danger {
   width: 0.9rem;
   height: 0.9rem;
   margin-right: 0.4rem;
-  border: 1px solid #9aa5b1;
+  border: 1px solid var(--line-strong);
   vertical-align: middle;
 }
 
-.table-wrap {
-  overflow-x: auto;
-}
+/* ---- Dashboard ------------------------------------------------------------------- */
 
-/* Dashboard */
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -434,16 +431,34 @@ button[type="submit"].danger {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.85rem;
-  border: 1px solid #d9e2ec;
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   color: inherit;
   text-decoration: none;
 }
 
-a.stat:hover {
-  border-color: #1f3a5f;
+a.stat:hover { border-color: var(--brand); }
+.stat .status { align-self: flex-start; }
+
+/* ---- Empty states ----------------------------------------------------------------- */
+
+.empty {
+  padding: 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
 }
 
-.stat .status {
-  align-self: flex-start;
+/* ---- Phones ------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .site-header { padding: 0.75rem 1rem; }
+  .main-nav { width: 100%; order: 3; }
+  .content { margin: 1rem auto; padding: 0 0.75rem; }
+  .card { padding: 1rem; }
+  .details { grid-template-columns: 1fr; gap: 0; }
+  .details dd { margin-bottom: 0.5rem; }
+  .holiday-list { columns: 1; }
+  .big-number { font-size: 1.8rem; }
 }
