@@ -247,3 +247,31 @@ button[type="submit"].small-button {
   columns: 2;
   padding-left: 1.2rem;
 }
+
+/* Team leave decisions */
+.decision-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.decision-form input {
+  width: auto;
+  flex: 1;
+  min-width: 140px;
+  margin-top: 0;
+}
+
+button[type="submit"].reject {
+  background: #9b1c1c;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

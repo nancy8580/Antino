@@ -540,6 +540,29 @@ short text (cookies hold about 4 KB).
 
 ---
 
+## 23. Team leave guarded twice: by role, then per request
+
+**Options considered:** only hide the Approve buttons; check the role on the
+route; check each request's owner in the service.
+
+**How they differ:** hiding buttons protects nothing: anyone can post to
+`/team/leave/5/approve` directly. A role check alone would let any manager
+approve any team's leave. A per-request check alone would work, but an
+employee would still see an empty team page instead of a clear refusal.
+
+**Why both:** `require_role("manager", "hr_admin")` on the routes keeps
+employees out entirely (403), and `leave_rules.check_decide()` runs inside the
+approve/reject transaction for every request, so a manager posting another
+team's request id gets a 403 page and the request stays pending. The list the
+page shows (`team_requests`) uses the same rule, but it is never trusted for
+permission. Tests post directly to the URLs to prove this.
+
+**Downside:** the rule "who may decide" is expressed twice: once as SQL for
+the list and once in `check_decide`. A test checks they agree for the sample
+data.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient

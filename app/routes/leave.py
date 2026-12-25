@@ -17,7 +17,7 @@ router = APIRouter()
 
 EMPTY_FORM = {"leave_type": "casual", "start_date": "", "end_date": "", "reason": ""}
 # Pages a Cancel button may send the user back to (never an address from the form itself).
-BACK_PAGES = {"/leave"}
+BACK_PAGES = {"/leave", "/team/leave"}
 
 
 def parse_form_date(text: str, label: str) -> date:

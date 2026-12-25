@@ -37,6 +37,25 @@ Any email in `seed/employees.csv` works with the same password. This shared
 password exists only for the demo; a real deployment would give each person
 their own.
 
+## Leave rules
+
+- Casual: 12 days a year, credited 1 day on the 1st of each month; only days
+  already credited can be used. Sick: 8 days a year, credited on 1 January.
+  Nothing carries forward to the next year.
+- Joiners: the joining month counts in full. Sick leave is
+  8 x months left (including the joining month) / 12, rounded to the nearest
+  day, halves up (July joiner: 4 days).
+- Saturdays, Sundays and holidays in `seed/holidays.csv` are not counted.
+  Leave is in whole days, inside the current year, not before the joining date.
+- A request cannot overlap another pending or approved request (either type),
+  and cannot exceed the balance; pending requests reserve their days.
+- Rejecting or cancelling returns the days. Owners cancel pending leave any
+  time and approved leave before it starts; HR can cancel any.
+- Nobody decides their own leave. Managers decide for direct reports, HR for
+  anyone else.
+
+To try the rules on another date, set `HRMS_TODAY=YYYY-MM-DD` in `.env`.
+
 ## Sample data: these files are samples I made
 
 The brief refers to attached employee, holiday, policy, job description and

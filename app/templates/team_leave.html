@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Team leave - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<h1>Team leave</h1>
+<p class="muted">
+  {% if user.role == "hr_admin" %}As HR you can decide leave for everyone except yourself.
+  {% else %}Requests from your direct reports.{% endif %}
+</p>
+
+<section class="card">
+  <h2>Waiting for a decision ({{ pending|length }})</h2>
+  {% if pending %}
+  <table>
+    <thead><tr><th>Employee</th><th>Dates</th><th>Type</th><th>Days</th><th>Reason</th><th>Decision</th></tr></thead>
+    <tbody>
+      {% for row in pending %}
+      <tr>
+        <td>{{ row.employee_name }}<br><span class="small muted">{{ row.employee_code }}</span></td>
+        <td>{{ row.start_date|nice_date }}{% if row.end_date != row.start_date %} &ndash; {{ row.end_date|nice_date }}{% endif %}</td>
+        <td>{{ row.leave_type|capitalize }}</td>
+        <td>{{ row.days }}</td>
+        <td>{{ row.reason }}</td>
+        <td>
+          <form method="post" class="decision-form">
+            <label class="visually-hidden" for="note-{{ row.id }}">Note (optional)</label>
+            <input id="note-{{ row.id }}" name="note" maxlength="500" placeholder="Note (optional)">
+            <button type="submit" class="small-button" formaction="/team/leave/{{ row.id }}/approve">Approve</button>
+            <button type="submit" class="small-button reject" formaction="/team/leave/{{ row.id }}/reject">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Nothing is waiting for you.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Already decided</h2>
+  {% if decided %}
+  <table>
+    <thead><tr><th>Employee</th><th>Dates</th><th>Type</th><th>Days</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for row, cancellable in decided %}
+      <tr>
+        <td>{{ row.employee_name }}</td>
+        <td>{{ row.start_date|nice_date }}{% if row.end_date != row.start_date %} &ndash; {{ row.end_date|nice_date }}{% endif %}</td>
+        <td>{{ row.leave_type|capitalize }}</td>
+        <td>{{ row.days }}</td>
+        <td>
+          <span class="status status-{{ row.status }}">{{ row.status|capitalize }}</span>
+          {% if row.decision_note %}<br><span class="small">"{{ row.decision_note }}"</span>{% endif %}
+        </td>
+        <td>
+          {% if cancellable %}
+          <form method="post" action="/leave/{{ row.id }}/cancel">
+            <input type="hidden" name="back" value="/team/leave">
+            <button type="submit" class="small-button">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No decided requests yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
