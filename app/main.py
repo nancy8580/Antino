@@ -4,11 +4,13 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from app import config, db, security, seed
-from app.routes import auth, home
+from app.leave_rules import NotAllowed
+from app.routes import auth, errors, home, leave
 
 APP_DIR = Path(__file__).resolve().parent
 SESSION_HOURS = 8
@@ -30,7 +32,10 @@ def create_app() -> FastAPI:
                        same_site="lax")
     app.add_middleware(BaseHTTPMiddleware, dispatch=security.reject_cross_site_posts)
     app.add_exception_handler(security.LoginRequired, security.redirect_to_login)
+    app.add_exception_handler(StarletteHTTPException, errors.http_error_page)
+    app.add_exception_handler(NotAllowed, errors.not_allowed_page)
     app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
     app.include_router(auth.router)
     app.include_router(home.router)
+    app.include_router(leave.router)
     return app

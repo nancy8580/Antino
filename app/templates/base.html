@@ -10,6 +10,10 @@
   <header class="site-header">
     <a class="brand" href="/">Northwind Labs HRMS</a>
     {% if user %}
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="/leave">My leave</a>
+    </nav>
     <div class="user-menu">
       <span>{{ user.name }} &middot; {{ role_labels[user.role] }}</span>
       <form method="post" action="/logout">
@@ -19,6 +23,9 @@
     {% endif %}
   </header>
   <main class="content">
+    {% if flash %}
+    <p class="flash flash-{{ flash.kind }}" role="status">{{ flash.text }}</p>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>

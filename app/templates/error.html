@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status }} - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+  <h1>{% if status == 403 %}Not allowed{% elif status == 404 %}Page not found{% else %}Something went wrong{% endif %}</h1>
+  <p>{{ message }}</p>
+  <p><a href="/">Back to home</a></p>
+</section>
+{% endblock %}

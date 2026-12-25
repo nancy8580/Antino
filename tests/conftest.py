@@ -48,3 +48,14 @@ def seeded_db(seeded_template, tmp_path) -> None:
 def client(seeded_db) -> TestClient:
     """Return a test browser talking to a fresh app with the sample data."""
     return TestClient(create_app())
+
+
+@pytest.fixture
+def log_in_as(client):
+    """Return a function that signs the test client in as the given email."""
+    def log_in(email: str) -> TestClient:
+        response = client.post("/login", data={"email": email, "password": seed.DEMO_PASSWORD},
+                               follow_redirects=False)
+        assert response.status_code == 303, f"login failed for {email}"
+        return client
+    return log_in

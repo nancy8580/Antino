@@ -499,6 +499,47 @@ act on a request learn its status.
 
 ---
 
+## 21. Apply form preview: a few lines of JavaScript calling the server's own check
+
+**Options considered:** (a) no preview, only an error after submitting; (b) a
+"Check" button that posts the form and re-renders the page; (c) a small script
+that calls `GET /leave/preview` whenever the dates or type change; (d) the
+rules re-written in JavaScript.
+
+**How they differ:** (a) does not meet the brief ("shows the day count or the
+problem before sending"). (b) needs no JavaScript but costs a full page
+reload per check. (d) would duplicate every rule in a second language, and
+the two copies would drift apart.
+
+**Why (c) won:** `leave.js` is about 25 lines; the preview runs the exact
+same `leave_service.preview()` → `leave_rules.check_request()` path as a real
+submission, just without saving. The server still checks everything again on
+submit, so the page works without JavaScript too (you just see the result
+after sending).
+
+**Downside:** one small request per change of date or type.
+
+---
+
+## 22. Success messages carried across the redirect in the session ("flash")
+
+**Options considered:** render the page directly after a successful post; a
+query-string flag (`/leave?sent=1`); a one-time message in the session.
+
+**How they differ:** rendering directly means a browser refresh re-submits the
+form (a duplicate leave request). A query flag survives in the address bar and
+cannot carry details like the number of days.
+
+**Why the session flash won:** after success the app redirects (POST →
+redirect → GET), so refreshing is safe, and `flash()` / `pop_flash()` carry
+one message that is shown exactly once. Failed forms are *not* redirected:
+the page is re-rendered with status 400 and everything the user typed.
+
+**Downside:** the message rides in the signed cookie, so it is limited to
+short text (cookies hold about 4 KB).
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient

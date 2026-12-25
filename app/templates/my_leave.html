@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}My leave - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<h1>My leave</h1>
+
+<section class="balances">
+  {% for balance in balances %}
+  <div class="card balance">
+    <h2>{{ balance.leave_type|capitalize }} leave</h2>
+    <p class="big-number">{{ balance.available }}</p>
+    <p class="muted">days available</p>
+    <p class="small">Credited so far in {{ year }}: {{ balance.credited }}<br>
+       Approved: {{ balance.approved }} &middot; Pending: {{ balance.pending }}</p>
+  </div>
+  {% endfor %}
+  <p class="small muted">Casual leave is credited 1 day on the 1st of each month and sick leave on
+     1 January. Unused leave does not carry forward. Pending requests reserve their days.</p>
+</section>
+
+<section class="card">
+  <h2>Apply for leave</h2>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form id="apply-form" method="post" action="/leave/apply">
+    <div class="form-row">
+      <div>
+        <label for="leave_type">Leave type</label>
+        <select id="leave_type" name="leave_type">
+          <option value="casual" {% if form.leave_type == "casual" %}selected{% endif %}>Casual</option>
+          <option value="sick" {% if form.leave_type == "sick" %}selected{% endif %}>Sick</option>
+        </select>
+      </div>
+      <div>
+        <label for="start_date">From</label>
+        <input id="start_date" name="start_date" type="date" value="{{ form.start_date }}"
+               min="{{ year }}-01-01" max="{{ year }}-12-31" required>
+      </div>
+      <div>
+        <label for="end_date">To</label>
+        <input id="end_date" name="end_date" type="date" value="{{ form.end_date }}"
+               min="{{ year }}-01-01" max="{{ year }}-12-31" required>
+      </div>
+    </div>
+    <label for="reason">Reason</label>
+    <textarea id="reason" name="reason" rows="2" maxlength="500" required>{{ form.reason }}</textarea>
+    <p id="leave-preview" class="preview" aria-live="polite"></p>
+    <button type="submit">Send request</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>My requests</h2>
+  {% if history %}
+  <table>
+    <thead><tr><th>Dates</th><th>Type</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for row, cancellable in history %}
+      <tr>
+        <td>{{ row.start_date|nice_date }}{% if row.end_date != row.start_date %} &ndash; {{ row.end_date|nice_date }}{% endif %}</td>
+        <td>{{ row.leave_type|capitalize }}</td>
+        <td>{{ row.days }}</td>
+        <td>{{ row.reason }}</td>
+        <td>
+          <span class="status status-{{ row.status }}">{{ row.status|capitalize }}</span>
+          {% if row.decided_by_name %}<br><span class="small muted">by {{ row.decided_by_name }}</span>{% endif %}
+          {% if row.decision_note %}<br><span class="small">"{{ row.decision_note }}"</span>{% endif %}
+        </td>
+        <td>
+          {% if cancellable %}
+          <form method="post" action="/leave/{{ row.id }}/cancel">
+            <input type="hidden" name="back" value="/leave">
+            <button type="submit" class="small-button">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">You have not requested any leave yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Company holidays {{ year }}</h2>
+  {% if holidays %}
+  <ul class="holiday-list">
+    {% for holiday in holidays %}<li><strong>{{ holiday.holiday_date|nice_date }}</strong> &ndash; {{ holiday.name }}</li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No holidays have been published for {{ year }}.</p>
+  {% endif %}
+</section>
+
+<script src="{{ url_for('static', path='leave.js') }}" defer></script>
+{% endblock %}
