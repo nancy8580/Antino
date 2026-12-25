@@ -48,6 +48,34 @@ their own.
 
 Every rule is checked on the server; hiding a button is never the only guard.
 
+## AI policy assistant
+
+Open **Policy assistant** in the menu (every role can use it). Ask a question
+and the answer shows the policy section it comes from and the exact sentence it
+relies on. The app checks that sentence really is in that section; if not, or
+if the policy does not cover the question, the answer is
+"I don't know. The policy does not cover this."
+
+**AI is off until you add a key.** Without one the page says AI is disabled and
+everything else in the portal works. To turn it on, add this line to `.env`
+(never commit `.env`) and restart the app:
+
+```
+LLM_API_KEY=your-key
+```
+
+Optional: `LLM_BASE_URL` (default `https://api.groq.com/openai/v1`) and
+`LLM_MODEL` (default `openai/gpt-oss-120b`) for any OpenAI-compatible provider.
+
+**Check the live model:** `python scripts/check_policy.py` asks the real model
+10 questions about the sample policy (7 it covers, 3 it does not) and prints
+PASS or FAIL for each. The automatic tests never use the network.
+
+**Use your own policy:** log in as HR, open Policy assistant and upload a PDF
+(up to 5 MB, with selectable text). Numbered headings such as "2. Leave" become
+sections; without headings, each page becomes a section. "Go back to the
+sample policy" undoes it.
+
 ## Leave rules
 
 - Casual: 12 days a year, credited 1 day on the 1st of each month; only days

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Policy assistant - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<h1>Policy assistant</h1>
+<p class="muted">Ask a question about the company policy. Every answer shows the section it comes from and
+   the exact sentence it relies on; if the policy does not clearly answer, the assistant says it does not know.</p>
+
+{% if not ai_enabled %}
+<section class="card notice" role="status">
+  <h2><span class="status status-cancelled">AI disabled</span></h2>
+  <p>{{ disabled_message }}</p>
+  <p class="small muted">Everything else in the portal works without it. You can still read the policy's sections below.</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Ask a question</h2>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/policy/ask">
+    <label for="question">Your question <span class="optional">(up to {{ max_question }} characters)</span></label>
+    <textarea id="question" name="question" rows="2" maxlength="{{ max_question }}" required
+              {% if not ai_enabled %}disabled{% endif %}
+              placeholder="e.g. How many days of casual leave do I get?">{{ question }}</textarea>
+    <button type="submit" {% if not ai_enabled %}disabled{% endif %}>Ask</button>
+  </form>
+</section>
+
+{% if result %}
+<section class="card answer" aria-live="polite">
+  <h2>Answer</h2>
+  <p class="answer-text">{{ result.answer }}</p>
+  <p class="small"><strong>Section {{ result.section.number }}: {{ result.section.title }}</strong></p>
+  <blockquote class="policy-quote">{{ result.quote }}</blockquote>
+  <p class="small muted">The quoted sentence was checked: it appears word for word in that section of the policy.</p>
+</section>
+{% elif not_covered_text %}
+<section class="card answer" aria-live="polite">
+  <h2>Answer</h2>
+  <p class="answer-text">{{ not_covered_text }}</p>
+  <p class="small muted">Ask HR if you need an answer to this.</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>The policy in use</h2>
+  <p>{% if uploaded %}A policy uploaded by HR.{% else %}The sample policy that ships with the portal (seed/policy.pdf).{% endif %}</p>
+  {% if file_problem %}
+  <p class="error" role="alert">{{ file_problem }}</p>
+  {% elif sections %}
+  <details>
+    <summary>Show its {{ sections|length }} sections</summary>
+    <ol class="section-list">
+      {% for section in sections %}
+      <li><strong>{{ section.number }}. {{ section.title }}</strong>
+        <div class="section-text">{{ section.text }}</div></li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% endif %}
+</section>
+
+{% if is_hr %}
+<section class="card">
+  <h2>Replace the policy (HR)</h2>
+  <p class="small muted">Upload a PDF with selectable text, up to {{ max_upload_mb }} MB. Numbered headings such as
+     "2. Leave" become sections; without headings each page becomes a section.</p>
+  <form method="post" action="/policy/upload" enctype="multipart/form-data">
+    <label for="policy_file">Policy PDF</label>
+    <input id="policy_file" name="policy_file" type="file" accept="application/pdf,.pdf" required>
+    <button type="submit">Upload and use this policy</button>
+  </form>
+  {% if uploaded %}
+  <form method="post" action="/policy/reset">
+    <button type="submit" class="small-button">Go back to the sample policy</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -946,6 +946,59 @@ have no text to read and are refused with a message saying so.
 
 ---
 
+## 39. Policy page, uploads and the disabled state
+
+- **Everyone can use the assistant; only HR can replace the policy.** The
+  upload and reset routes use `require_role("hr_admin")`, so a manager or
+  employee posting directly gets 403.
+- **Without a key the page still opens**, says "AI disabled" with the exact
+  line to add to `.env`, disables the question box, and still lets people read
+  the policy's sections. Asking anyway (a direct post) gives the same message
+  instead of an error page. `config.llm_settings()` is the one place that
+  decides, and nothing else in the portal depends on it.
+- **Upload checks:** the name must end in `.pdf`; the content must start with
+  `%PDF-` (the signature every PDF has); at most 5 MB (the route reads at most
+  one byte over the limit); and the file must contain readable text, tested by
+  actually reading it. The browser's "content type" is not trusted because the
+  sender sets it.
+  - Alternatives: trusting the content type (easily faked); accepting DOCX and
+    TXT too (the prompt asks for PDF, and one format keeps the form simple).
+- **Where the upload goes:** `data/policy.pdf` (not in git), written under a
+  temporary name and swapped in with `os.replace` only after it reads
+  correctly. A bad upload never leaves the assistant without a policy. "Go
+  back to the sample policy" deletes the upload.
+- **The policy is read again for each question**, not cached: a few pages take
+  a fraction of a second, and an upload takes effect at once with nothing to
+  clear.
+- **Model output is escaped like any user text** by Jinja, so a reply
+  containing HTML is shown as text (tested).
+
+**Downside:** one policy for the whole company, with no version history of
+uploads; and a scanned PDF (images only) is refused because there is no OCR.
+
+---
+
+## 40. Checking the live model with a script, not with the tests
+
+**Options considered:** let some automatic tests call the real model; keep
+every test fake and check the real model with a separate script.
+
+**How they differ:** real calls in tests would be slow, cost money, fail
+without a key or internet, and give different results as the model changes,
+so the test suite would stop being trustworthy. A separate script can be run
+on purpose, with the key, and its output read by a person.
+
+**Why the script:** `pytest` stays fast and offline (a guard in `conftest.py`
+makes any real connection fail). `scripts/check_policy.py` asks 10 fixed
+questions: 7 the sample policy answers (each must come back with the right
+section and a quote that passed the check) and 3 it does not (each must come
+back as "I don't know"). It exits with 2 and instructions if no key is set,
+and never prints the key.
+
+**Downside:** the live behaviour is only checked when someone runs the script.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient
@@ -1050,3 +1103,16 @@ have no text to read and are refused with a message saying so.
   two apart. The docstring now says what the rule really does and names the
   case it misses, the test checks a list the rule does handle, and decision 38
   records the limitation.
+
+### Test helpers that broke before the app was even reached
+
+- **What was wrong:** in the policy page tests, the AI's small PDF builder
+  called `fpdf`'s `multi_cell` twice without moving back to the left margin,
+  so the second call had no room and crashed. Separately, a check that an
+  invented "30 days" answer was hidden searched the whole rest of the page,
+  where the real policy text ("within 30 days of the expense") also appears.
+- **How it was caught:** 6 of the new tests failed on their first run with
+  "Not enough horizontal space" and a match inside section 6.
+- **The fix:** the helper now passes `new_x=XPos.LMARGIN, new_y=YPos.NEXT`, as
+  `scripts/make_sample_files.py` already did, and the check looks only inside
+  the answer box. The app code did not change.
