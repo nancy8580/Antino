@@ -19,7 +19,12 @@ sys.path.insert(0, str(PROJECT_ROOT))   # so "import app" works when run as a sc
 from app import config, llm, policy_assistant  # noqa: E402  (must come after the path line)
 from app.documents import read_pages, split_sections  # noqa: E402
 
-PAUSE_SECONDS = 3   # a short gap between questions, to stay under free-tier rate limits
+# Groq's free tier allows 8,000 tokens a minute (its x-ratelimit headers say so), and one
+# question uses about 2,600 (the whole policy plus the model's reasoning and answer, measured
+# on the first live run). So at most 3 questions a minute: one every 20 seconds.
+FREE_TIER_TOKENS_PER_MINUTE = 8_000
+TOKENS_PER_QUESTION = 2_600
+PAUSE_SECONDS = 20
 
 # (question, the section that answers it, or None when the policy does not cover it)
 QUESTIONS = [

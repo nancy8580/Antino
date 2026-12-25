@@ -1301,3 +1301,19 @@ resumes", which then screens only the new files.
   "check in". `tests/test_documents.py` now checks that section 3 names the
   app's three statuses and that the old wording is gone. That test fails on
   the old PDF.
+
+### The live check's 3-second pause was a guess, and too short
+
+- **What was wrong:** `scripts/check_policy.py` (Prompt 5) waited 3 seconds
+  between questions "to stay under free-tier rate limits". The AI chose that
+  number without knowing the limit. Groq's free tier allows 8,000 tokens a
+  minute, and one question uses about 2,600 tokens, so at most 3 questions fit
+  in a minute.
+- **How it was caught:** the first live run with a real key. Questions 1 to 8
+  passed, then question 9 failed with "The AI provider's rate limit was
+  reached". Asked again a minute later, it passed ("I don't know", as
+  expected). The provider's `x-ratelimit` headers gave the real numbers.
+- **The fix:** the script now names both numbers and waits 20 seconds between
+  questions. `tests/test_check_policy.py` checks that the pause keeps ten
+  questions under the token limit (it fails with the old 3 seconds), and that
+  the script pauses between questions but not after the last one.
