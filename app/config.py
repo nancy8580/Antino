@@ -2,12 +2,16 @@
 
 import os
 import secrets
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+DEFAULT_LLM_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_LLM_MODEL = "openai/gpt-oss-120b"
 
 # Values already set in the real environment win over values in .env.
 load_dotenv(PROJECT_ROOT / ".env")
@@ -58,3 +62,30 @@ def session_secret() -> str:
     if not secret_file.exists():
         secret_file.write_text(secrets.token_hex(32), encoding="utf-8")
     return secret_file.read_text(encoding="utf-8").strip()
+
+
+@dataclass(frozen=True)
+class LLMSettings:
+    """Where and how to reach the language model.
+
+    repr=False keeps the key out of printouts, logs and error pages: printing
+    the settings shows LLMSettings(base_url=..., model=...) and no key.
+    """
+
+    api_key: str = field(repr=False)
+    base_url: str
+    model: str
+
+
+def llm_settings() -> LLMSettings | None:
+    """Return the LLM settings, or None when no LLM_API_KEY is set.
+
+    Exists so "is AI enabled?" has one answer: the app runs normally without a
+    key and only the AI features say they are disabled.
+    """
+    api_key = os.getenv("LLM_API_KEY", "").strip()
+    if not api_key:
+        return None
+    base_url = os.getenv("LLM_BASE_URL", "").strip() or DEFAULT_LLM_BASE_URL
+    model = os.getenv("LLM_MODEL", "").strip() or DEFAULT_LLM_MODEL
+    return LLMSettings(api_key=api_key, base_url=base_url.rstrip("/"), model=model)

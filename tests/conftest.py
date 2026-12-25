@@ -3,6 +3,7 @@
 import shutil
 from pathlib import Path
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
@@ -12,14 +13,28 @@ from app.main import create_app
 
 @pytest.fixture(autouse=True)
 def isolated_settings(tmp_path, monkeypatch) -> None:
-    """Give every test its own data folder, the real seed folder and the real date.
+    """Give every test its own data folder, the real seed folder, the real date and no AI key.
 
     Exists so tests never touch the real data/ folder and a value in a
-    developer's .env cannot change test results.
+    developer's .env (including a real API key) cannot change test results.
     """
     monkeypatch.setenv("HRMS_DATA_DIR", str(tmp_path))
-    monkeypatch.delenv("HRMS_SEED_DIR", raising=False)
-    monkeypatch.delenv("HRMS_TODAY", raising=False)
+    for name in ("HRMS_SEED_DIR", "HRMS_TODAY", "LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def no_real_network(monkeypatch) -> None:
+    """Make any real internet request fail, so no test can reach the AI provider.
+
+    httpx2.HTTPTransport is what makes real connections. Tests fake the AI with
+    MockTransport or a fake function instead, and FastAPI's TestClient uses its
+    own transport, so neither is affected.
+    """
+    def refuse(*args, **kwargs):
+        raise AssertionError("A test tried to use the real network.")
+
+    monkeypatch.setattr(httpx2.HTTPTransport, "handle_request", refuse)
 
 
 @pytest.fixture(scope="session")

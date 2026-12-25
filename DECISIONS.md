@@ -810,6 +810,44 @@ server log instead.
 
 ---
 
+## 35. The LLM client: one small file using httpx2, not a provider SDK
+
+**Options considered:** the provider's own SDK (the `openai` or `groq`
+package); LangChain; a short client of our own over plain HTTP. For the HTTP
+library: `httpx`, as the prompt said, or `httpx2`.
+
+**How they differ:** an SDK or LangChain adds a large dependency and hides the
+request behind many layers. Our own client is about 150 lines: one POST to
+`/chat/completions`, every part of it visible and testable. Any
+OpenAI-compatible provider works by changing `LLM_BASE_URL` and `LLM_MODEL`.
+
+**Why httpx2:** the project already installs `httpx2` for FastAPI's test client
+(see "What the AI got wrong": Starlette deprecated `httpx` in favour of it).
+It is httpx's successor from the same author with the same API (`Client`,
+`post`, `MockTransport`, `TimeoutException`), so using it means one HTTP
+library instead of two.
+
+**What the client does:**
+- `temperature: 0` and `response_format: json_object`: the same question gives
+  the same answer, as JSON.
+- A 30-second timeout, so a stuck provider cannot hang a page.
+- On "429 Too Many Requests" it waits (the provider's `Retry-After`, capped at
+  10 s, else 2 s then 4 s) and tries again, up to 3 attempts in all. Other
+  errors are not retried: a bad key or a wrong model will not fix itself.
+- Every failure becomes an `LLMError` with a plain message: bad key, rate
+  limit, provider down, unreachable, timeout, unreadable answer. Messages are
+  built from fixed text; the provider's own error text is included only after
+  `redact()` removes the key, and the settings object hides the key from
+  `repr()`. A test checks no message contains the key.
+- `ask_json(..., transport=..., sleep=...)`: tests pass a fake transport and a
+  fake sleep, so they never use the network or wait. A conftest guard also
+  makes any real connection fail during tests.
+
+**Downside:** no streaming and no automatic support for provider-specific
+features; if the project grew, an SDK might save time.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient

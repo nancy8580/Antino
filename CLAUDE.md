@@ -20,6 +20,8 @@ line to an interview panel, so simple, readable code always beats clever code.
    - `app/services/` and `app/leave_service.py`: all database work.
    - `app/leave_rules.py`, `app/employee_rules.py` (and later `*_rules.py`): pure rules
      with no database or web code.
+   - `app/llm.py`: the only file that talks to a language model. Tests never use the
+     real network; they fake the model.
 3. **Commits.** Every commit is one working step with a clear message. Run the
    tests before each commit and push right after it. Never backdate, never squash,
    never make empty commits to raise the count.
