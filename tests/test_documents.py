@@ -6,6 +6,7 @@ import docx
 import pytest
 from fpdf import FPDF
 
+from app.attendance_rules import STATUS_LABELS
 from app.documents import DocumentError, Section, read_pages, split_by_headings, split_sections
 
 SAMPLE_POLICY = Path(__file__).resolve().parent.parent / "seed" / "policy.pdf"
@@ -20,6 +21,17 @@ def make_pdf(path: Path, pages: list[str]) -> Path:
         pdf.multi_cell(0, 6, text)
     pdf.output(str(path))
     return path
+
+
+def test_sample_policy_attendance_section_matches_how_the_app_records_attendance():
+    """The assistant quotes the policy, so the policy must describe the rules the app really enforces."""
+    sections = {s.number: s for s in split_sections(read_pages(SAMPLE_POLICY))}
+    attendance = " ".join(sections["3"].text.split())
+    assert all(label in attendance for label in STATUS_LABELS.values())     # Present, Half-day, Absent
+    assert "no check-in or check-out times" in attendance
+    whole_policy = " ".join(s.text for s in sections.values()).lower()
+    for old_wording in ("checking in", "checking out", "check in through", "with a check-in but"):
+        assert old_wording not in whole_policy
 
 
 # --- reading each file type --------------------------------------------------------------

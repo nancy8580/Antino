@@ -192,8 +192,6 @@ them.
 - **The live AI has not been checked end to end yet:** no API key was
   available while building, so the AI features are tested only with a fake
   model. `scripts/check_policy.py` is ready for the live check.
-- Section 3 of the sample `policy.pdf` describes check-in and check-out times,
-  but the app records one status per day (present, half-day, absent).
 - No half-day leave; the weekend is fixed to Saturday and Sunday.
 - Leave from 30 December to 2 January must be two requests, and a pending
   request from last year can still be approved after 1 January (its days count

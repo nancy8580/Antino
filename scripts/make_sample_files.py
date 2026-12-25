@@ -126,12 +126,14 @@ POLICY = [
     ("para", "2.10 Company holidays. The list of company holidays for each year is published in the HR "
              "portal before the year begins."),
     ("heading", "3. Attendance"),
-    ("para", "3.1 Employees record their attendance in the HR portal by checking in when they start work "
-             "and checking out when they finish, on every working day."),
-    ("para", "3.2 A day with a check-in but no check-out is treated as incomplete. The employee should "
-             "ask their manager to correct it within 3 working days."),
-    ("para", "3.3 Repeated lateness or missing attendance records will first be discussed informally "
-             "with the manager. If it continues, it may be handled under section 9 (Conduct)."),
+    ("para", "3.1 Each working day, employees mark their own attendance once in the HR portal as Present, "
+             "Half-day or Absent. There are no check-in or check-out times."),
+    ("para", "3.2 Attendance can only be marked for the current day, never for a future day. A missed or "
+             "wrong mark for an earlier day is corrected by HR, who can mark or change any past day."),
+    ("para", "3.3 A day of approved leave is shown as leave and is not marked. Nobody is marked Absent "
+             "on a weekend or a company holiday; Present may be marked if they worked that day."),
+    ("para", "3.4 Repeated missing attendance records will first be discussed informally with the "
+             "manager. If it continues, it may be handled under section 9 (Conduct)."),
     ("heading", "4. Working Hours"),
     ("para", "4.1 The standard working week is Monday to Friday, 9:30 to 18:30, which includes a one-hour "
              "lunch break, giving 40 working hours a week."),
@@ -143,7 +145,7 @@ POLICY = [
     ("para", "5.1 Employees may work remotely for up to 2 days per week, agreed in advance with their "
              "manager. Some roles, such as office administration and facilities, need to be on site."),
     ("para", "5.2 When working remotely, employees must be reachable during core hours, attend scheduled "
-             "meetings with their camera available, and check in through the HR portal as usual."),
+             "meetings with their camera available, and mark their attendance in the HR portal as usual."),
     ("para", "5.3 Remote work must be done from a private, secure location in India. Working from public "
              "places on confidential material is not allowed. Working from outside India needs written "
              "approval from HR."),

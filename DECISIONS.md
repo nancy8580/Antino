@@ -1284,3 +1284,20 @@ resumes", which then screens only the new files.
 - **The fix:** `main()` now sets up first and checks the port last, just
   before starting the server. `tests/test_run.py` records the order of the
   steps; its busy-port test fails on the old code and passes on the new.
+
+### The sample policy kept describing check-in times after attendance changed
+
+- **What was wrong:** the sample `policy.pdf` (Prompt 2) said employees check
+  in and check out every day, and that a day with a check-in but no check-out
+  is incomplete. In Prompt 4 attendance became one status per day (decision
+  29), but the AI did not update the policy text. The policy assistant would
+  have quoted rules the app does not have.
+- **How it was caught:** while choosing questions for `scripts/check_policy.py`
+  in Prompt 5, section 3 was read against the attendance code. It was listed
+  as a known limit until it was fixed.
+- **The fix:** section 3 now says attendance is marked once a day as Present,
+  Half-day or Absent, with no check-in or check-out times; only the current
+  day can be marked, and HR corrects past days. Section 5.2 no longer says
+  "check in". `tests/test_documents.py` now checks that section 3 names the
+  app's three statuses and that the old wording is gone. That test fails on
+  the old PDF.
