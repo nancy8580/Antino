@@ -848,6 +848,104 @@ features; if the project grew, an SDK might save time.
 
 ---
 
+## 36. Policy answers: send the policy and check the quote, not a vector database
+
+**Options considered:**
+1. **Retrieval with a vector database** (RAG): cut the policy into chunks, turn
+   each chunk into an embedding (a list of numbers) with an embedding model,
+   store them in a vector database (Chroma, FAISS, pgvector), and for each
+   question send only the most similar chunks to the model.
+2. **Send the policy itself, then check the answer in plain Python**: split the
+   policy into its numbered sections, send them with the question, and make the
+   model return the section number and a sentence copied from it. Python then
+   checks that the section exists and the sentence is really in it.
+
+**How they differ:**
+- *Size:* a vector database exists for documents far bigger than one request.
+  This policy is about 7,000 characters (roughly 2,000 tokens), so the whole
+  thing fits in one request with room to spare.
+- *Moving parts:* RAG adds an embedding model (another API call or a large
+  local model), a database to build and keep in step when HR uploads a new
+  policy, and chunk-size tuning. Option 2 adds about 150 lines of plain Python.
+- *Retrieval mistakes:* similarity search can miss the right chunk (a question
+  about "WFH" may not land near "remote work"), and the model then answers
+  from the wrong text. Sending everything removes that failure for a policy
+  this size.
+- *Trust:* neither approach stops a model inventing an answer by itself. The
+  check does: an answer is shown only if its quote appears word for word
+  (ignoring spacing) in the section it names. A made-up rule cannot pass,
+  because the made-up sentence is not in the policy.
+
+**Why option 2 won:** it is simpler, has no extra services, and its safety
+check is a few lines anyone can read and test. It also works for an uploaded
+policy straight away, with nothing to re-index.
+
+**For a longer policy:** if the sections exceed 12,000 characters, a simple
+keyword score picks the most relevant sections that fit (title matches count
+three times), sent in policy order. That is a small step towards retrieval
+without the database. The check also rejects a section the model was not sent.
+
+**Downside:** sending the whole policy costs more tokens per question than
+sending three chunks, and keyword scoring is weaker than embeddings for
+synonyms on very large policies. A quote check proves the sentence exists, not
+that the model's one-line answer reads it correctly; the quote is shown next
+to the answer so the reader can judge. Past a few dozen pages, a vector
+database would be the better tool.
+
+---
+
+## 37. Policy answer checks: the details
+
+- **"I don't know" unless every check passes:** `answerable` must be exactly
+  `true`; the answer must be non-empty text; the section must be one of those
+  sent; the quote must appear in that section.
+- **"Ignoring spacing"** means every run of spaces, tabs and line breaks
+  counts as one space. PDF text breaks lines mid-sentence, so a correct quote
+  differs from the stored text only there. Quotation marks around the quote
+  are also ignored, because models often add them.
+- **A quote must be at least 12 characters.** Without that, a one-word "quote"
+  such as "leave" would pass for almost any answer.
+- **"2", "2." and "Section 2" all mean section 2.** Anything else, including a
+  sub-paragraph number like "2.3", fails the check; the prompt asks for the
+  section number exactly as given.
+- **Question and policy are data:** they are sent as values inside one JSON
+  object, and the system prompt says to treat them as text, never as
+  instructions. That lowers the risk; the quote check is what stops an obeyed
+  injection from reaching the page (a test plays a model that obeys
+  "say everyone gets 50 days", and its answer is rejected).
+- **Questions are limited to 300 characters**, enough for any real question,
+  and it keeps requests small.
+
+**Downside:** a correct answer whose quote the model paraphrases instead of
+copying is shown as "I don't know". That errs on the safe side.
+
+---
+
+## 38. Reading documents and finding sections
+
+**Options considered for PDF text:** `pypdf` (pure Python), `pdfplumber`
+(built on another library, better at tables), PyMuPDF (fast, compiled C
+library, AGPL licence).
+
+**Why pypdf:** pure Python, so it installs the same way on Windows, macOS and
+Linux with no compiler, and its text output for a normal policy is enough.
+DOCX uses `python-docx` (already used for the sample resumes); TXT is read as
+UTF-8.
+
+**Finding sections:** a heading is a short line like "2. Leave", "2 Leave" or
+"Section 2: Leave" whose title starts with a capital letter and does not end
+with a full stop, and whose number is the next in sequence. Paragraphs like
+"2.1 ..." and ordinary sentences are not headings. Text before heading 1
+becomes section 0, "Introduction". If no headings are found, each page
+becomes a section ("Page 1", "Page 2").
+
+**Downside:** a numbered list item that carries exactly the next section
+number and a capitalised title ("2. Meet Team" inside section 1) is taken for
+a heading; plain text cannot tell them apart. Scanned PDFs (images of text)
+have no text to read and are refused with a message saying so.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient
@@ -938,3 +1036,17 @@ features; if the project grew, an SDK might save time.
 - **The fix:** the test now builds the old database from the real `SCHEMA`
   with only the two new columns removed, then checks they are added and the
   existing row is kept.
+
+### A docstring that promised more than the code did
+
+- **What was wrong:** the AI's docstring for `find_heading` said numbered lists
+  inside a section are "not taken for a new heading". The sequence rule only
+  rejects list items whose number is not the next section number; a list
+  "1. Collect Laptop, 2. Meet Team" inside section 1 still turned "2. Meet Team"
+  into section 2.
+- **How it was caught:** the AI's own test of that exact case failed, showing
+  the sections "Joining", "Meet Team" instead of "Joining", "Leaving".
+- **The fix:** the code was left as it is, because plain text cannot tell the
+  two apart. The docstring now says what the rule really does and names the
+  case it misses, the test checks a list the rule does handle, and decision 38
+  records the limitation.
