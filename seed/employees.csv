@@ -1,0 +1,41 @@
+employee_id,name,email,phone,department,designation,join_date,manager_id,role
+NW001,Arjun Mehta,arjun.mehta@northwind.example,+91 90000 00001,Engineering,Engineering Manager,2019-04-01,,Manager
+NW002,Kavya Raman,kavya.raman@northwind.example,+91 90000 00002,Data,Analytics Manager,2020-01-15,,Manager
+NW003,Rohan Kapoor,rohan.kapoor@northwind.example,+91 90000 00003,Sales,Sales Manager,2019-08-05,,Manager
+NW004,Meera Iyer,meera.iyer@northwind.example,+91 90000 00004,Operations,Operations Manager,2018-11-12,,Manager
+NW005,Sana Qureshi,sana.qureshi@northwind.example,+91 90000 00005,People & HR,HR Lead,2021-02-01,NW004,HR Admin
+NW006,Aditya Nair,aditya.nair@northwind.example,+91 90000 00006,Engineering,Senior Software Engineer,2020-06-01,NW001,Employee
+NW007,Ishita Bose,ishita.bose@northwind.example,+91 90000 00007,Engineering,Software Engineer,2021-07-19,NW001,Employee
+NW008,Vikram Sethi,vikram.sethi@northwind.example,+91 90000 00008,Engineering,Software Engineer,2022-03-14,NW001,Employee
+NW009,Neha Kulkarni,neha.kulkarni@northwind.example,+91 90000 00009,Engineering,QA Engineer,2021-10-04,NW001,Employee
+NW010,Farhan Sheikh,farhan.sheikh@northwind.example,+91 90000 00010,Engineering,DevOps Engineer,2020-09-21,NW001,Employee
+NW011,Pooja Menon,pooja.menon@northwind.example,+91 90000 00011,Engineering,Software Engineer,2023-01-09,NW001,Employee
+NW012,Karan Malhotra,karan.malhotra@northwind.example,+91 90000 00012,Engineering,Senior Software Engineer,2019-12-02,NW001,Employee
+NW013,Divya Reddy,divya.reddy@northwind.example,+91 90000 00013,Engineering,Frontend Engineer,2022-08-22,NW001,Employee
+NW014,Siddharth Rao,siddharth.rao@northwind.example,+91 90000 00014,Engineering,Backend Engineer,2023-05-15,NW001,Employee
+NW015,Ananya Ghosh,ananya.ghosh@northwind.example,+91 90000 00015,Engineering,Software Engineer,2024-02-05,NW001,Employee
+NW016,Rahul Verma,rahul.verma@northwind.example,+91 90000 00016,Engineering,QA Engineer,2024-07-01,NW001,Employee
+NW017,Tanvi Joshi,tanvi.joshi@northwind.example,+91 90000 00017,Engineering,Software Engineer,2026-07-01,NW001,Employee
+NW018,Nikhil Agarwal,nikhil.agarwal@northwind.example,+91 90000 00018,Data,Senior Data Analyst,2020-10-12,NW002,Employee
+NW019,Ritu Saxena,ritu.saxena@northwind.example,+91 90000 00019,Data,Data Analyst,2022-04-18,NW002,Employee
+NW020,Imran Siddiqui,imran.siddiqui@northwind.example,+91 90000 00020,Data,Data Engineer,2021-11-08,NW002,Employee
+NW021,Shreya Pillai,shreya.pillai@northwind.example,+91 90000 00021,Data,Data Scientist,2023-03-06,NW002,Employee
+NW022,Manish Tiwari,manish.tiwari@northwind.example,+91 90000 00022,Data,Data Analyst,2024-09-16,NW002,Employee
+NW023,Lavanya Krishnan,lavanya.krishnan@northwind.example,+91 90000 00023,Data,BI Developer,2022-12-05,NW002,Employee
+NW024,Gaurav Chawla,gaurav.chawla@northwind.example,+91 90000 00024,Data,Data Engineer,2025-01-20,NW002,Employee
+NW025,Aisha Fernandes,aisha.fernandes@northwind.example,+91 90000 00025,Data,Junior Data Analyst,2026-06-15,NW002,Employee
+NW026,Harsh Patel,harsh.patel@northwind.example,+91 90000 00026,Sales,Account Executive,2021-05-10,NW003,Employee
+NW027,Simran Gill,simran.gill@northwind.example,+91 90000 00027,Sales,Account Executive,2022-02-14,NW003,Employee
+NW028,Abhishek Das,abhishek.das@northwind.example,+91 90000 00028,Sales,Sales Development Representative,2023-08-01,NW003,Employee
+NW029,Nandini Hegde,nandini.hegde@northwind.example,+91 90000 00029,Sales,Customer Success Lead,2021-09-13,NW003,Employee
+NW030,Yash Thakur,yash.thakur@northwind.example,+91 90000 00030,Sales,Sales Development Representative,2024-04-08,NW003,Employee
+NW031,Priyanka Dutta,priyanka.dutta@northwind.example,+91 90000 00031,Sales,Account Executive,2020-03-02,NW003,Employee
+NW032,Kunal Bhatt,kunal.bhatt@northwind.example,+91 90000 00032,Sales,Sales Operations Analyst,2023-11-20,NW003,Employee
+NW033,Zoya Mirza,zoya.mirza@northwind.example,+91 90000 00033,Sales,Sales Development Representative,2026-09-01,NW003,Employee
+NW034,Deepak Yadav,deepak.yadav@northwind.example,+91 90000 00034,Operations,Office Administrator,2019-06-17,NW004,Employee
+NW035,Fatima Ansari,fatima.ansari@northwind.example,+91 90000 00035,Operations,Finance Executive,2020-08-03,NW004,Employee
+NW036,Sameer Bhosale,sameer.bhosale@northwind.example,+91 90000 00036,Operations,IT Support Specialist,2021-01-11,NW004,Employee
+NW037,Rekha Pandey,rekha.pandey@northwind.example,+91 90000 00037,Operations,Accounts Executive,2022-06-27,NW004,Employee
+NW038,Arvind Sharma,arvind.sharma@northwind.example,+91 90000 00038,Operations,Procurement Executive,2023-02-13,NW004,Employee
+NW039,Jaya Krishnamurthy,jaya.krishnamurthy@northwind.example,+91 90000 00039,Operations,Executive Assistant,2024-10-07,NW004,Employee
+NW040,Tushar Banerjee,tushar.banerjee@northwind.example,+91 90000 00040,Operations,Facilities Coordinator,2025-03-17,NW004,Employee
