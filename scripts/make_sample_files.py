@@ -101,19 +101,29 @@ POLICY = [
              "on the first day of each month. An employee who joins part-way through the year earns 1 day "
              "for the month they join and 1 day for each month after that."),
     ("para", "2.3 Sick leave. Each employee receives 8 days of sick leave per year, credited in full on "
-             "1 January. An employee who joins part-way through the year receives sick leave in proportion "
-             "to the months remaining, counting the month they join, rounded down to whole days. For "
-             "example, joining in July gives 6 of 12 months, so 4 days."),
+             "1 January. An employee who joins part-way through the year receives 8 days multiplied by the "
+             "months remaining, counting the month they join, divided by 12, rounded to the nearest whole "
+             "day (halves round up). For example, joining in July gives 8 x 6 / 12 = 4 days, and joining "
+             "in June gives 8 x 7 / 12 = 4.67, so 5 days."),
     ("para", "2.4 No carry-forward. Unused casual and sick leave does not carry forward. Any balance "
              "left on 31 December lapses, and leave cannot be exchanged for money."),
     ("para", "2.5 Counting days. Leave is taken in whole days. Only working days count: Saturdays, "
-             "Sundays and company holidays inside a leave period are not deducted."),
-    ("para", "2.6 Balance. Leave cannot be taken in advance of being earned. A request is only valid "
-             "if the employee has enough balance of that leave type when it is approved."),
-    ("para", "2.7 Applying and approval. Leave is requested through the HR portal with a short reason. "
-             "The employee's reporting manager approves or rejects it. Requests from employees who have no "
-             "reporting manager are decided by HR. A pending request can be cancelled by the employee."),
-    ("para", "2.8 Company holidays. The list of company holidays for each year is published in the HR "
+             "Sundays and company holidays inside a leave period are not deducted. A request whose dates "
+             "contain no working days is not accepted."),
+    ("para", "2.6 Balance. Only leave already credited can be used, so casual leave cannot be taken in "
+             "advance of being earned. A request is accepted only if enough balance is available. Pending "
+             "requests reserve their days until they are approved, rejected or cancelled."),
+    ("para", "2.7 Dates. A request must fall within the current calendar year and cannot start before "
+             "the employee's joining date. Earlier dates in the current year are allowed, because sick "
+             "leave is often requested after the absence. A request cannot overlap another pending or "
+             "approved request of either leave type."),
+    ("para", "2.8 Approval. Leave is requested through the HR portal with a short reason. The employee's "
+             "reporting manager approves or rejects it; HR decides any other request. Nobody approves or "
+             "rejects their own leave. A rejected request returns its days to the balance."),
+    ("para", "2.9 Cancellation. An employee can cancel a pending request at any time, and an approved "
+             "request only before it starts. HR can cancel any pending or approved request. A cancelled "
+             "request returns its days to the balance."),
+    ("para", "2.10 Company holidays. The list of company holidays for each year is published in the HR "
              "portal before the year begins."),
     ("heading", "3. Attendance"),
     ("para", "3.1 Employees record their attendance in the HR portal by checking in when they start work "

@@ -210,25 +210,32 @@ the generation time is stored inside them.
 
 ---
 
-## 11. Leave pro-rating rule written into the sample policy
+## 11. Leave pro-rating for mid-year joiners (changed in Prompt 3)
 
 **Options considered:** for someone joining mid-year, give the full yearly
-allowance; pro-rate by days; pro-rate by whole months, rounding up, to nearest
-or down.
+allowance; pro-rate by days; pro-rate by whole months, rounding down, or to
+the nearest day with halves up.
 
 **How they differ:** a full allowance is unfair to longer-serving staff. Pro-
 rating by days gives fractions, which do not fit "leave is taken in whole days".
-Whole months is easy to explain; the rounding decides the edge cases.
+Whole months is easy to explain; the rounding decides the edge cases. Rounding
+down never grants more than the yearly rate; rounding to nearest is fairer on
+average.
 
-**Why this rule won:** casual leave already accrues 1 day a month, so a joiner
-simply earns from their joining month onward (the joining month counts). Sick
-leave (8 days on 1 January) is pro-rated by months remaining, counting the
-joining month, rounded down: July gives 8 x 6/12 = 4, September gives
-8 x 4/12 = 2.67, so 2. Rounding down never grants more than the policy allows.
+**Decision:** casual leave already accrues 1 day a month, so a joiner earns
+from their joining month onward, and **the joining month counts as a full
+month**. Sick leave is `8 x months left including the joining month / 12`,
+**rounded to the nearest whole day, halves up**: July gives 4, June gives
+4.67, so 5, September gives 2.67, so 3. (In Prompt 2 the sample policy said
+"rounded down"; the author chose nearest-halves-up in Prompt 3, so the policy
+text, the code and this entry were all changed together.) Rounding uses whole-
+number arithmetic (`divide_round_half_up`) because Python's `round()` rounds
+halves to the nearest even number (`round(2.5) == 2`).
 
 **Downside:** someone joining on the last day of a month still gets that month
-counted. The leave rules in code must match this text exactly; if the rules
-change, `scripts/make_sample_files.py` must be updated and rerun.
+counted, and rounding up can grant up to half a day more than the exact
+pro-rated amount. The leave rules in code must match the policy text exactly;
+if the rules change, `scripts/make_sample_files.py` must be updated and rerun.
 
 ---
 
@@ -364,6 +371,90 @@ clear message ("Enter your email and password."), since that reveals nothing.
 **Downside:** a deactivated person is not told why they cannot log in; they
 have to ask HR. There is no rate limit on login attempts yet, so scrypt's cost
 is the only brake on guessing.
+
+---
+
+## 18. Leave rules where the brief is unclear (author's decisions)
+
+The brief fixes the core rules (12 casual credited monthly, 8 sick on
+1 January, no carry-forward, weekends and holidays not counted, no overlaps,
+pending reserves balance, pro-rating, cancel/reject return days). These are
+the gaps it leaves, and how each was closed. All of them live in
+`app/leave_rules.py` and are tested in `tests/test_leave_rules.py`.
+
+### 18a. Weekend = Saturday and Sunday; leave in whole days
+- **Alternatives:** a configurable weekend (some Indian companies work
+  alternate Saturdays); half days.
+- **How they differ:** configurable weekends and half days need extra settings,
+  columns and UI; whole days and a fixed weekend need none.
+- **Why chosen:** matches the policy's Monday-to-Friday week; keeps day counts
+  whole numbers (`days INTEGER` in the schema).
+- **Downside:** no half days; a 6-day-week team would need a code change.
+
+### 18b. Casual credited on the 1st of each month; only credited days can be used
+- **Alternatives:** let people book the whole year's 12 days in advance; credit
+  at the end of each month.
+- **How they differ:** booking in advance lets someone take leave they have not
+  earned yet and then resign; end-of-month credit delays every month by 30 days.
+- **Why chosen:** "credited 1 per month" read literally: on 1 March you have 3
+  casual days to use, whether the leave is in March or November.
+- **Downside:** someone in February cannot book a 5-day casual trip for
+  December until more days have been credited.
+
+### 18c. Sick leave does not carry forward either
+- **Alternative:** carry unused sick leave forward (some companies do).
+- **Why chosen:** the brief says "no carry-forward" next to casual leave and is
+  silent on sick; treating both the same keeps one simple rule: every
+  1 January starts from the year's credits only, because balances are worked
+  out per calendar year.
+- **Downside:** someone who saved sick days loses them on 31 December.
+
+### 18d. Requests must fall inside the current calendar year; past dates allowed
+- **Alternatives:** allow next year's dates; forbid past dates.
+- **How they differ:** next-year requests would spend next year's balance,
+  which has not been credited yet. Forbidding past dates breaks sick leave,
+  which is usually applied for after the absence.
+- **Why chosen:** each request belongs to exactly one leave year, so the
+  balance for a year is simply the sum of that year's requests; past dates in
+  the year are allowed.
+- **Downside:** leave from 30 Dec to 2 Jan has to be two requests, and the
+  January part can only be requested from 1 January.
+
+### 18e. No leave before the joining date; zero-working-day ranges refused
+- **Alternative:** accept them and count 0 days.
+- **Why chosen:** a request for days before someone worked here, or for a
+  weekend only, is always a mistake; a clear message is more useful than a
+  0-day request waiting for approval.
+- **Downside:** none found.
+
+### 18f. Overlap is checked across both leave types
+- **Alternative:** check overlap only within the same leave type.
+- **Why chosen:** a person cannot be on casual and sick leave on the same day;
+  allowing it would double-spend days.
+- **Downside:** to switch a pending casual request to sick, the person must
+  cancel it and apply again.
+
+### 18g. Who decides: never yourself; a manager for direct reports; HR for anyone else
+- **Alternatives:** HR only decides when someone has no manager; managers
+  decide for their whole department.
+- **How they differ:** HR-only-as-fallback means nobody can step in when a
+  manager is away; department-wide rights give managers more than "direct
+  reports only" in the brief.
+- **Why chosen:** matches the brief's role definitions (HR full access,
+  managers for direct reports) plus a hard rule that nobody approves their own
+  leave, including HR. The HR admin's own leave is decided by her manager.
+- **Downside:** the four managers have no manager, so only HR can decide their
+  leave; if the HR admin is away, managers' requests wait.
+
+### 18h. Cancel: owner any time while pending, approved only before it starts; HR any
+- **Alternatives:** no cancelling once approved; owner can cancel any time.
+- **How they differ:** cancelling approved leave after it has started would
+  rewrite days already taken; never cancelling approved leave forces people to
+  take leave they no longer need.
+- **Why chosen:** owners can change their plans until the leave starts; HR can
+  correct anything (for example, someone came back early).
+- **Downside:** a cancellation does not record who cancelled; the request
+  just becomes "cancelled".
 
 ---
 
