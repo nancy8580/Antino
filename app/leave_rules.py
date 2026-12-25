@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from app.exceptions import NotAllowed, RuleError
 
 LEAVE_TYPES = ("casual", "sick")
-CASUAL_PER_YEAR = 12  # credited 1 day on the 1st of each month
+# Casual leave has no constant: 1 day is credited on the 1st of each month (12 a year).
 SICK_PER_YEAR = 8  # credited in full on 1 January
 WEEKEND = (5, 6)  # date.weekday() numbers for Saturday and Sunday
 ACTIVE_STATUSES = ("pending", "approved")  # requests that use up balance
