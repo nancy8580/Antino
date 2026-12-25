@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Resume screening - Northwind Labs HRMS{% endblock %}
+
+{% block content %}
+<h1>Resume screening</h1>
+<p class="muted">Each resume is checked against the same list of requirements taken from the job description.
+   Every "supported" or "partly supported" result shows the line from the resume it relies on, and that line
+   was checked to really be in the resume.</p>
+<p class="decision-note"><strong>A person makes the decision.</strong> There is no score, no ranking and no
+   automatic reject: this table only collects evidence for HR to read.</p>
+
+{% if not ai_enabled %}
+<section class="card notice" role="status">
+  <h2><span class="status status-cancelled">AI disabled</span></h2>
+  <p>{{ disabled_message }}</p>
+  <p class="small muted">Everything else in the portal works without it.</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Files</h2>
+  {% if overview.job_problem %}
+  <p class="error" role="alert">{{ overview.job_problem }}</p>
+  {% else %}
+  <p>Job description: <strong>{{ overview.job_name }}</strong></p>
+  {% endif %}
+  <p>{{ overview.columns|length }} resume{{ "" if overview.columns|length == 1 else "s" }}.
+     {% if ai_enabled and not overview.job_problem %}
+       {% if overview.waiting %}{{ overview.waiting }} waiting to be screened.{% else %}All screened.{% endif %}
+     {% endif %}</p>
+  <div class="button-row">
+    <form method="post" action="/screening/run">
+      <button type="submit" {% if not ai_enabled or overview.job_problem or not overview.waiting %}disabled{% endif %}>
+        Screen resumes</button>
+    </form>
+    <form method="post" action="/screening/run">
+      <input type="hidden" name="rerun_all" value="yes">
+      <button type="submit" class="small-button" {% if not ai_enabled or overview.job_problem %}disabled{% endif %}>
+        Re-run everything</button>
+    </form>
+  </div>
+  <p class="small muted">Results are saved. Screening runs again on its own only for a resume, job description or
+     model that has changed; "Re-run everything" asks the AI again for the requirements and every resume.</p>
+</section>
+
+{% if overview.requirements %}
+<section class="card">
+  <h2>Requirements against resumes</h2>
+  <div class="table-wrap">
+    <table class="screening-table">
+      <caption class="visually-hidden">Each requirement, and what each resume shows for it</caption>
+      <thead>
+        <tr>
+          <th scope="col">Requirement</th>
+          {% for column in overview.columns %}<th scope="col">{{ column.name }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for requirement in overview.requirements %}
+        <tr>
+          <th scope="row"><span class="requirement-id">{{ requirement.id }}</span> {{ requirement.text }}</th>
+          {% for column in overview.columns %}
+          <td>
+            {% set result = column.results.get(requirement.id) %}
+            {% if result %}
+              <span class="status verdict-{{ result.verdict }}">{{ labels[result.verdict] }}</span>
+              {% if result.quote %}<blockquote class="resume-quote">{{ result.quote }}</blockquote>{% endif %}
+              {% if result.note %}<p class="small muted">{{ result.note }}</p>{% endif %}
+            {% elif column.state == "failed" %}
+              <span class="status status-rejected">Failed</span>
+            {% elif column.state == "unreadable" %}
+              <span class="status status-cancelled">Could not be read</span>
+            {% else %}
+              <span class="status status-pending">Not screened yet</span>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% elif ai_enabled and not overview.job_problem %}
+<section class="card">
+  <p class="empty">Nothing screened yet. Click <strong>Screen resumes</strong>: the AI first lists the job's
+     requirements, then checks each resume against that list.</p>
+</section>
+{% endif %}
+
+{% set problems = overview.columns|selectattr("message")|list %}
+{% if problems %}
+<section class="card">
+  <h2>Resumes that need attention</h2>
+  <ul>
+    {% for column in problems %}
+    <li><strong>{{ column.name }}</strong>:
+      {% if column.state == "failed" %}screening failed. {% endif %}{{ column.message }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% include "_ai_parts.html" %}
+{% endblock %}

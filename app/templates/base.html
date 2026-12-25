@@ -17,7 +17,7 @@
       {{ nav_link("/attendance/" ~ user.id, "Attendance") }}
       {{ nav_link("/leave", "My leave") }}
       {% if user.role in ("manager", "hr_admin") %}{{ nav_link("/team/leave", "Team leave") }}{% endif %}
-      {% if user.role == "hr_admin" %}{{ nav_link("/attendance/day", "Day sheet") }}{{ nav_link("/employees", "Employees") }}{% endif %}
+      {% if user.role == "hr_admin" %}{{ nav_link("/attendance/day", "Day sheet") }}{{ nav_link("/employees", "Employees") }}{{ nav_link("/screening", "Resume screening") }}{% endif %}
       {{ nav_link("/policy", "Policy assistant") }}
       {{ nav_link("/employees/" ~ user.id, "My profile") }}
     </nav>

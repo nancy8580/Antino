@@ -76,6 +76,38 @@ PASS or FAIL for each. The automatic tests never use the network.
 sections; without headings, each page becomes a section. "Go back to the
 sample policy" undoes it.
 
+## AI resume screening (HR only)
+
+Open **Resume screening** in the menu (HR admins only; anyone else gets 403).
+Click **Screen resumes**: the AI first lists the requirements in the job
+description, and that list is saved, so every resume is judged against the
+same list. Then it makes one call per resume and says, for each requirement,
+"supported", "partly supported" or "not supported", quoting the resume line it
+relied on. Each quote is checked against the real resume text; a quote that is
+not there is never shown, and the result becomes
+"not supported: no matching line found".
+
+There is **no score, no ranking and no automatic reject**. The table is
+evidence; a person makes the decision.
+
+Results are saved in the database. Opening or refreshing the page never calls
+the AI. A resume is screened again only when it, the job description or the
+model changes, or when HR clicks **Re-run everything**. If one resume fails,
+the others are kept and the page says which one failed and why.
+
+## Which parts use AI, and which are plain rules
+
+| Uses a language model | Plain rules in code, no AI |
+|---|---|
+| Answering policy questions | Leave balances, requests and approvals |
+| Listing the requirements in a job description | Attendance marking and the calendar |
+| Judging a resume against each requirement | Who can see and change what (access) |
+| | Checking that every AI quote really appears in the document |
+| | Saving AI results so the AI is not asked twice |
+
+Without `LLM_API_KEY` the AI pages say AI is disabled; everything in the
+right-hand column works the same.
+
 ## Leave rules
 
 - Casual: 12 days a year, credited 1 day on the 1st of each month; only days

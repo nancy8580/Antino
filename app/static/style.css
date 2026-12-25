@@ -483,3 +483,28 @@ a.stat:hover { border-color: var(--brand); }
 
 button[disabled] { opacity: 0.55; cursor: not-allowed; }
 textarea[disabled] { background: var(--page); }
+
+/* ---- Resume screening ------------------------------------------------------------ */
+
+.decision-note {
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+}
+.button-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.button-row form { margin: 0; }
+.screening-table th[scope="row"] { min-width: 14rem; font-weight: 400; color: var(--ink); }
+.screening-table td { min-width: 12rem; vertical-align: top; }
+.requirement-id { font-weight: 700; color: var(--brand); }
+.verdict-supported { background: var(--good-bg); color: var(--good-ink); }
+.verdict-partly_supported { background: var(--warn-bg); color: var(--warn-ink); }
+.verdict-not_supported { background: var(--quiet-bg); color: var(--quiet-ink); }
+.resume-quote {
+  margin: 0.4rem 0 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--line-strong);
+  font-size: 0.9rem;
+}
+.ai-parts summary { cursor: pointer; font-weight: 600; }
+

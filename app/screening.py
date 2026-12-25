@@ -91,6 +91,11 @@ class RequirementResult:
     note: str | None
 
 
+def requirement_id(position: int) -> str:
+    """The label shown for a requirement: position 1 is "R1". The database stores the position."""
+    return f"R{position}"
+
+
 def instruction_lines(text: str) -> list[str]:
     """Return the resume lines that look like instructions to an AI (shown to HR as a warning)."""
     return [line.strip() for line in text.splitlines() if INSTRUCTION_RE.search(line)]
@@ -111,7 +116,7 @@ def check_requirements(reply: dict) -> list[Requirement]:
     texts = [text[:MAX_REQUIREMENT_CHARS] for text in texts][:MAX_REQUIREMENTS]
     if not texts:
         raise ScreeningError("The AI found no requirements in the job description. Check the file.")
-    return [Requirement(f"R{number}", text) for number, text in enumerate(texts, start=1)]
+    return [Requirement(requirement_id(position), text) for position, text in enumerate(texts, start=1)]
 
 
 def extract_requirements(job_description: str,

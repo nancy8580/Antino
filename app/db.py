@@ -69,6 +69,46 @@ CREATE TABLE IF NOT EXISTS leave_requests (
     CHECK (end_date >= start_date)
 );
 
+-- Resume screening, saved so that opening or refreshing the page never calls
+-- the AI again. Every row is keyed by a fingerprint (SHA-256) of the job
+-- description file and the model name, and results also by a fingerprint of
+-- the resume file: change any of them and the saved rows no longer match, so
+-- that resume is screened again.
+CREATE TABLE IF NOT EXISTS screening_requirements (
+    job_hash  TEXT    NOT NULL,
+    model     TEXT    NOT NULL,
+    position  INTEGER NOT NULL CHECK (position >= 1),
+    text      TEXT    NOT NULL CHECK (length(trim(text)) > 0),
+    PRIMARY KEY (job_hash, model, position)
+);
+
+CREATE TABLE IF NOT EXISTS screening_runs (
+    job_hash     TEXT NOT NULL,
+    model        TEXT NOT NULL,
+    resume_hash  TEXT NOT NULL,
+    status       TEXT NOT NULL CHECK (status IN ('done', 'failed')),
+    error        TEXT,
+    screened_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (job_hash, model, resume_hash),
+    CHECK ((status = 'failed') = (error IS NOT NULL))
+);
+
+CREATE TABLE IF NOT EXISTS screening_results (
+    job_hash     TEXT    NOT NULL,
+    model        TEXT    NOT NULL,
+    resume_hash  TEXT    NOT NULL,
+    position     INTEGER NOT NULL,
+    verdict      TEXT    NOT NULL CHECK (verdict IN ('supported', 'partly_supported', 'not_supported')),
+    quote        TEXT,
+    note         TEXT,
+    PRIMARY KEY (job_hash, model, resume_hash, position),
+    FOREIGN KEY (job_hash, model, resume_hash)
+        REFERENCES screening_runs (job_hash, model, resume_hash) ON DELETE CASCADE,
+    FOREIGN KEY (job_hash, model, position)
+        REFERENCES screening_requirements (job_hash, model, position),
+    CHECK ((verdict = 'not_supported') = (quote IS NULL))
+);
+
 CREATE INDEX IF NOT EXISTS idx_employees_manager ON employees (manager_id);
 CREATE INDEX IF NOT EXISTS idx_leave_employee ON leave_requests (employee_id, status);
 """

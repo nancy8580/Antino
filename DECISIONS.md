@@ -1043,6 +1043,52 @@ the quote check. And a real but weak line can still be quoted as
 
 ---
 
+## 42. Saving screening results, and when the AI is called
+
+**Options considered:**
+1. Screen automatically when the page opens, if anything is missing.
+2. The page only reads saved results; HR clicks **Screen resumes** to screen
+   what is missing, or **Re-run everything**.
+
+**How they differ:** option 1 makes opening a page slow (several AI calls)
+and lets a browser's prefetch or a refresh spend AI calls. Option 2 keeps
+`GET /screening` read-only and fast, and makes every AI call the result of a
+deliberate click.
+
+**Why option 2:** a page view should never cost anything or change data.
+The "Screen resumes" click still screens only what is missing, so the rule
+"re-run only when something changed or HR asks" holds.
+
+**How "changed" is detected:** every saved row is keyed by the SHA-256
+fingerprint of the job description file, the model name and (for results)
+the resume file's fingerprint. Change any of them and the saved rows simply
+no longer match, so there is nothing to invalidate by hand. A renamed file
+with the same content keeps its result.
+
+**Tables:** `screening_requirements` (the saved list), `screening_runs` (one
+row per resume: done, or failed with the error) and `screening_results` (one
+row per requirement). CHECK constraints say a failed run has an error and a
+done one does not, and a quote is stored exactly when the verdict is
+supported or partly supported. Results are deleted with their run
+(`ON DELETE CASCADE`), so replacing a run never leaves stray results.
+
+**One failure does not lose the rest:** each resume's outcome is saved in
+its own short transaction as soon as it is known. A failed resume is saved as
+"failed" with the reason, shown in its column, and is retried on the next
+click. No transaction is held open while waiting for the AI, so the rest of
+the portal is never locked out.
+
+**Re-run everything** forgets the saved requirement list too, so it really
+starts again. Otherwise a poor requirement list could only be replaced by
+editing the job description.
+
+**Downside:** screening runs inside the web request, so HR waits for it
+(a few seconds per resume). For a handful of resumes that is fine; hundreds
+would need a background job. Old results for an earlier job description are
+kept, which costs a little disk space.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient
@@ -1169,3 +1215,14 @@ the quote check. And a real but weak line can still be quoted as
 - **How it was caught:** reading the test file back before running it.
 - **The fix:** the line was deleted; the next line already checks the real
   case (an empty quote is refused when a minimum length is set).
+
+### Guessed which resume line the fake model would quote
+
+- **What was wrong:** two screening page tests expected Ananya's experience
+  line "Write advanced SQL daily ..." to be quoted for SQL. The fake model
+  quotes the first line that mentions SQL, which is her summary line
+  ("owning a question from SQL to dashboard ..."). The expectation was guessed
+  instead of read from the resume text printed earlier.
+- **How it was caught:** both tests failed on their first run.
+- **The fix:** the tests now check her pandas line, which really is the first
+  match. The app code did not change.
