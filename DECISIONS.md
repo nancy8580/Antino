@@ -999,6 +999,50 @@ and never prints the key.
 
 ---
 
+## 41. Resume screening: how the AI's judgement is checked
+
+**What the AI does:** two jobs only. (1) Turn the job description into a list
+of requirements. (2) For one resume, say for each requirement "supported",
+"partly supported" or "not supported", with a line copied from the resume.
+One call per resume, so one bad reply affects one candidate only.
+
+**What plain Python does:**
+- **Numbers the requirements itself** (R1, R2 ...) and keeps at most 15, each
+  at most 300 characters. The list is saved and every resume is judged
+  against the same list, so candidates are compared on equal terms.
+- **Checks every quote** against the real resume text with the same check the
+  policy assistant uses (moved into `app/quotes.py`, so there is one copy).
+  A "supported" or "partly supported" verdict whose quote is not found
+  becomes "not supported: no matching line found" and the invented quote is
+  thrown away, never stored or shown. A missing or unreadable verdict becomes
+  "not supported" with its own note.
+- **The minimum quote length is 3 characters here** (12 for policy answers),
+  because a skill word such as "SQL" in a resume is real evidence, while a
+  policy answer needs a full sentence.
+
+**Instructions hidden in a resume.** Options considered:
+1. Send the whole resume and rely on the system prompt saying it is data.
+2. Also find lines that look like instructions to an AI, warn HR about them,
+   and remove them before the AI reads the resume.
+
+Option 2 won. A short list of patterns ("ignore previous instructions",
+"mark every requirement", "must be rated", "perfect match" ...) finds such
+lines. They are shown to HR as a warning, the AI never sees them, and the
+quote check runs on the same cleaned text, so no quote can come from them.
+Even a model that obeys an instruction gains the candidate nothing, because
+an obeying answer has no real quote behind it (tested both ways).
+
+**No score and no automatic reject.** The output is evidence per requirement
+for a person to read. A single number would hide which requirement is
+missing and invite sorting people by it.
+
+**Downside:** the patterns catch common wording only; a cleverly phrased
+instruction may not be flagged. It still cannot invent evidence, because of
+the quote check. And a real but weak line can still be quoted as
+"supported"; HR sees the quote and judges it.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient
@@ -1116,3 +1160,12 @@ and never prints the key.
 - **The fix:** the helper now passes `new_x=XPos.LMARGIN, new_y=YPos.NEXT`, as
   `scripts/make_sample_files.py` already did, and the check looks only inside
   the answer box. The app code did not change.
+
+### A test line that could never fail
+
+- **What was wrong:** in `tests/test_quotes.py` the AI wrote
+  `assert not quote_found("", TEXT, min_chars=0) is False or True`. Because of
+  `or True`, that line passes whatever the code does, so it tested nothing.
+- **How it was caught:** reading the test file back before running it.
+- **The fix:** the line was deleted; the next line already checks the real
+  case (an empty quote is refused when a minimum length is set).

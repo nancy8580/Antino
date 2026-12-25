@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from app import llm
 from app.documents import Section
+from app.quotes import clean_quote, quote_found
 from app.validation import clean_text_field
 
 MAX_QUESTION_CHARS = 300
@@ -105,15 +106,6 @@ def build_request(question: str, sections: list[Section]) -> str:
     }, ensure_ascii=False)
 
 
-def normalise_spacing(text: str) -> str:
-    """Collapse every run of spaces, tabs and line breaks into one space.
-
-    PDF text breaks lines in the middle of sentences, so a correct quote can
-    differ from the section text only in where the spaces and line breaks are.
-    """
-    return " ".join(text.split())
-
-
 def find_section(sections: list[Section], reference: object) -> Section | None:
     """Find the section the model named; "2", "2." and "Section 2" all mean section 2."""
     text = re.sub(r"^\s*section\s*", "", str(reference), flags=re.IGNORECASE).strip().rstrip(".")
@@ -130,13 +122,13 @@ def check_reply(reply: dict, sections: list[Section]) -> PolicyAnswer | None:
     if reply.get("answerable") is not True:
         return None
     answer, quote = reply.get("answer"), reply.get("quote")
-    if not isinstance(answer, str) or not answer.strip() or not isinstance(quote, str):
+    if not isinstance(answer, str) or not answer.strip():
         return None
     section = find_section(sections, reply.get("section", ""))
     if section is None:
         return None
-    cleaned_quote = normalise_spacing(quote).strip("\"'“”‘’ ")
-    if len(cleaned_quote) < MIN_QUOTE_CHARS or cleaned_quote not in normalise_spacing(section.text):
+    cleaned_quote = clean_quote(quote)
+    if not quote_found(cleaned_quote, section.text, MIN_QUOTE_CHARS):
         return None
     return PolicyAnswer(answer.strip(), section, cleaned_quote)
 
