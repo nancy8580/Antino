@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import config
+from app import config, db
 from app.routes import home
 
 APP_DIR = Path(__file__).resolve().parent
@@ -18,6 +18,7 @@ def create_app() -> FastAPI:
     Exists as a function (not a module-level object) so each test gets a fresh
     app that reads the settings in force at that moment.
     """
+    db.init_db()
     app = FastAPI(title="Northwind Labs HRMS")
     app.add_middleware(SessionMiddleware, secret_key=config.session_secret())
     app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")

@@ -127,6 +127,65 @@ will not notice. Deleting `.venv` and running again fixes it.
 
 ---
 
+## 7. Data rules enforced in the schema with CHECK constraints
+
+**Options considered:** validate only in Python, or also put CHECK, UNIQUE and
+FOREIGN KEY constraints in the tables.
+
+**How they differ:** Python validation gives friendly messages but any code
+path that forgets it can store bad data. Database constraints cannot be
+skipped, but their error messages are technical.
+
+**Why both:** Python validation (seed loader, forms) gives clear messages to
+people; the schema is the last line of defence against bugs. Examples: role
+must be one of three values, dates must be real YYYY-MM-DD dates, a leave
+cannot end before it starts, an employee cannot be their own manager, emails
+and employee codes are unique (email ignoring case).
+
+**Downside:** some rules are written twice (Python and SQL). Changing a
+constraint later means rebuilding the table, because SQLite cannot alter a
+CHECK in place. There is no migration tool, so a schema change during
+development means deleting `data/hrms.db` and letting it be re-seeded.
+
+---
+
+## 8. Dates stored as ISO text (YYYY-MM-DD)
+
+**Options considered:** ISO text, Unix timestamps (integers), SQLite's
+Julian day numbers.
+
+**How they differ:** ISO text is readable in any database viewer and sorts
+correctly as plain text. Integers are compact but unreadable without
+conversion.
+
+**Why ISO text won:** readable, sorts correctly, works with SQLite's `date()`
+functions and Python's `date.fromisoformat()`.
+
+**Downside:** SQLite does not enforce the format by itself; the CHECK
+constraints have to (see "What the AI got wrong").
+
+---
+
+## 9. Writes use BEGIN IMMEDIATE transactions
+
+**Options considered:** Python sqlite3's default (a hidden BEGIN before the
+first write), BEGIN DEFERRED, BEGIN IMMEDIATE.
+
+**How they differ:** with a deferred transaction, two requests can both read
+a leave balance of 2 days, and both then approve a 2-day leave: each sees the
+old balance. BEGIN IMMEDIATE takes the write lock before the read, so the
+second request waits (up to 5 seconds) and then sees the updated balance.
+
+**Why IMMEDIATE won:** it closes that race with one line, and the
+`transaction()` helper makes it the only way to write. Connections use
+`isolation_level=None` so Python never starts a transaction behind our back.
+
+**Downside:** only one write transaction at a time across the whole app. For
+40 people this is unnoticeable; for thousands of concurrent writers it would
+be a bottleneck (PostgreSQL row locks would be the next step).
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient
@@ -140,3 +199,18 @@ will not notice. Deleting `.venv` and running again fixes it.
   FastAPI minimum version to the one actually tested (0.168), so an old FastAPI
   that needs `httpx` cannot be picked. Tests then ran with no warnings. Done
   before the code was first committed.
+
+### Date CHECK constraints let invalid dates through
+
+- **What was wrong:** the AI's first schema used `CHECK (date(join_date) = join_date)`
+  to make sure dates were real `YYYY-MM-DD` dates. It made two mistakes. First,
+  for text that is not a date (`05/01/2026`) SQLite's `date()` returns NULL, so
+  the comparison is NULL, and a CHECK that comes out NULL counts as passing.
+  Second, SQLite 3.43 returns `2026-02-30` unchanged rather than rejecting it.
+- **How it was caught:** the new schema tests
+  `test_check_constraints_reject_bad_values` failed for exactly those two
+  dates. Checking in a Python shell confirmed both behaviours.
+- **The fix:** every date CHECK now reads `date(x, '+0 days') IS x`. The
+  `'+0 days'` modifier makes SQLite normalise `2026-02-30` to `2026-03-02` (no
+  longer equal), and `IS` returns false rather than NULL for non-dates. The
+  tests then passed. Fixed before the schema was committed.
