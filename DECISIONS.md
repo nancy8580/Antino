@@ -558,8 +558,9 @@ page shows (`team_requests`) uses the same rule, but it is never trusted for
 permission. Tests post directly to the URLs to prove this.
 
 **Downside:** the rule "who may decide" is expressed twice: once as SQL for
-the list and once in `check_decide`. A test checks they agree for the sample
-data.
+the list and once in `check_decide`. Tests check the list shows a manager only
+their direct reports and HR everyone but themselves, but nothing compares the
+two automatically, so a change to one must be copied to the other.
 
 ---
 
@@ -604,3 +605,15 @@ data.
 - **The fix:** clear the jar before setting the tampered value, and assert
   that the tampered value is the one in the jar. The test then passed,
   showing that the signature check rejects an edited cookie.
+
+### A test step that accepted any outcome
+
+- **What was wrong:** in `test_failed_form_keeps_what_the_user_typed` the AI
+  wrote a setup step (use 4 sick days first) followed by
+  `assert status == 200 or status == 400`, which did not say what the step was
+  meant to do. The step actually succeeds with a 303 redirect, so the assertion
+  was wrong in both directions: it would have accepted a failed setup.
+- **How it was caught:** the test failed on its first run with `303`.
+- **The fix:** the setup step now asserts exactly `303` (the request was
+  saved) before the real check, which expects `400` with the balance message
+  and every typed value kept.
