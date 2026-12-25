@@ -5,6 +5,11 @@ from datetime import date
 import pytest
 
 from app import config
+from app.seed import DEMO_PASSWORD
+
+
+def log_in(client) -> None:
+    client.post("/login", data={"email": "ritu.saxena@northwind.example", "password": DEMO_PASSWORD})
 
 
 def test_health_reports_ok(client):
@@ -13,14 +18,16 @@ def test_health_reports_ok(client):
     assert response.json() == {"status": "ok"}
 
 
-def test_home_page_shows_welcome(client):
+def test_home_page_shows_welcome_after_login(client):
+    log_in(client)
     response = client.get("/")
     assert response.status_code == 200
-    assert "Welcome to Northwind Labs HRMS" in response.text
+    assert "Welcome, Ritu Saxena" in response.text
 
 
 def test_home_page_uses_overridden_today(client, monkeypatch):
     monkeypatch.setenv("HRMS_TODAY", "2026-03-02")
+    log_in(client)
     assert "Monday, 02 March 2026" in client.get("/").text
 
 

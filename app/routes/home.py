@@ -1,18 +1,21 @@
 """The home page and the health check."""
 
-from fastapi import APIRouter, Request
+import sqlite3
+
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 
 from app import config
+from app.security import current_user
 from app.templating import templates
 
 router = APIRouter()
 
 
 @router.get("/", response_class=HTMLResponse)
-def home_page(request: Request) -> HTMLResponse:
-    """Show the welcome page, so there is something to open in the browser."""
-    return templates.TemplateResponse(request, "home.html", {"today": config.today()})
+def home_page(request: Request, user: sqlite3.Row = Depends(current_user)) -> HTMLResponse:
+    """Show the signed-in user's welcome page."""
+    return templates.TemplateResponse(request, "home.html", {"user": user, "today": config.today()})
 
 
 @router.get("/health")

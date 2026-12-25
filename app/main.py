@@ -4,12 +4,14 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import config, db, seed
-from app.routes import home
+from app import config, db, security, seed
+from app.routes import auth, home
 
 APP_DIR = Path(__file__).resolve().parent
+SESSION_HOURS = 8
 
 
 def create_app() -> FastAPI:
@@ -21,7 +23,14 @@ def create_app() -> FastAPI:
     db.init_db()
     seed.print_report(seed.seed_if_empty())
     app = FastAPI(title="Northwind Labs HRMS")
-    app.add_middleware(SessionMiddleware, secret_key=config.session_secret())
+    # The session cookie is signed (tamper-proof), HttpOnly (page scripts cannot
+    # read it) and SameSite=Lax (not sent with form posts from other sites).
+    app.add_middleware(SessionMiddleware, secret_key=config.session_secret(),
+                       session_cookie="hrms_session", max_age=SESSION_HOURS * 3600,
+                       same_site="lax")
+    app.add_middleware(BaseHTTPMiddleware, dispatch=security.reject_cross_site_posts)
+    app.add_exception_handler(security.LoginRequired, security.redirect_to_login)
     app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
+    app.include_router(auth.router)
     app.include_router(home.router)
     return app

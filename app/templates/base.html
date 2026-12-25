@@ -9,6 +9,14 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">Northwind Labs HRMS</a>
+    {% if user %}
+    <div class="user-menu">
+      <span>{{ user.name }} &middot; {{ role_labels[user.role] }}</span>
+      <form method="post" action="/logout">
+        <button type="submit" class="link-button">Log out</button>
+      </form>
+    </div>
+    {% endif %}
   </header>
   <main class="content">
     {% block content %}{% endblock %}

@@ -28,3 +28,79 @@ body {
 .muted {
   color: #616e7c;
 }
+
+/* Header: brand on the left, signed-in user on the right */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.user-menu {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  color: #d9e2ec;
+}
+
+.user-menu form {
+  margin: 0;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: #ffffff;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+/* Cards and forms */
+.card {
+  background: #ffffff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.narrow {
+  max-width: 380px;
+  margin: 3rem auto;
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  border: 1px solid #9aa5b1;
+  border-radius: 4px;
+  font: inherit;
+}
+
+button[type="submit"]:not(.link-button) {
+  margin-top: 1.25rem;
+  padding: 0.6rem 1.2rem;
+  background: #1f3a5f;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.error {
+  background: #fde8e8;
+  color: #9b1c1c;
+  border: 1px solid #f8b4b4;
+  border-radius: 4px;
+  padding: 0.6rem 0.8rem;
+}

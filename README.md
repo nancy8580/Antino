@@ -23,6 +23,20 @@ Run the tests:
 .venv/bin/python -m pytest          # macOS / Linux
 ```
 
+## Demo logins
+
+Every seeded account uses the same demo password: **`Northwind@2026`**
+
+| Role | Email | Sees |
+|---|---|---|
+| HR admin | `sana.qureshi@northwind.example` | everything |
+| Manager | `kavya.raman@northwind.example` | own data, and leave for direct reports (Data team) |
+| Employee | `ritu.saxena@northwind.example` | own data only |
+
+Any email in `seed/employees.csv` works with the same password. This shared
+password exists only for the demo; a real deployment would give each person
+their own.
+
 ## Sample data: these files are samples I made
 
 The brief refers to attached employee, holiday, policy, job description and

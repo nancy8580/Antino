@@ -300,6 +300,73 @@ seeding once per run and copying the database file.
 
 ---
 
+## 15. Signed cookie sessions, with the user re-read from the database every request
+
+**Options considered:** (a) a signed cookie holding only the user id
+(Starlette's SessionMiddleware); (b) a sessions table in the database with a
+random session id in the cookie; (c) JWT tokens holding the user's role.
+
+**How they differ:** (c) puts the role in the token, so a role change or
+deactivation does not apply until the token expires. (b) can revoke sessions
+server-side, but needs a table, cleanup of old rows, and more code. (a) needs
+no table; the cookie is signed so it cannot be edited, but it cannot be
+revoked on its own.
+
+**Why (a) won:** the cookie stores only `user_id`, and `current_user()` loads
+that employee from the database on every protected request. If they are
+deactivated (or their role changes), it takes effect on their very next click,
+which gives (b)'s main benefit without the table. The cookie is HttpOnly
+(page scripts cannot read it), SameSite=Lax (not sent with form posts from
+other sites) and expires after 8 hours.
+
+**Downside:** one extra small query per request. "Log out everywhere" is not
+possible without rotating the session secret. The cookie is not marked
+Secure, because the demo runs on plain http://localhost; behind HTTPS,
+`https_only=True` should be set.
+
+---
+
+## 16. Cross-site form posts refused by checking Origin / Sec-Fetch-Site
+
+**Options considered:** a hidden CSRF token in every form; checking the
+browser's `Origin` and `Sec-Fetch-Site` headers on every non-GET request;
+relying on SameSite=Lax alone.
+
+**How they differ:** tokens work in every browser but every form and every
+test must carry one, which is easy to forget. Modern browsers send `Origin`
+and `Sec-Fetch-Site` on form posts and a page cannot fake them, so one
+middleware protects every route automatically. SameSite=Lax alone already
+blocks most attacks but has had browser exceptions.
+
+**Why the header check won:** one small function (`reject_cross_site_posts`)
+covers every form, now and in later prompts, on top of SameSite=Lax. Requests
+with neither header (curl, the test client) are allowed, because they are not
+a browser being tricked by another site.
+
+**Downside:** a very old browser that sends neither header would rely on
+SameSite alone. Acceptable for an internal tool on current browsers.
+
+---
+
+## 17. One message for wrong email, wrong password and deactivated account
+
+**Options considered:** specific messages ("no such email", "wrong password",
+"account deactivated"), or one generic message.
+
+**How they differ:** specific messages are friendlier but let anyone find out
+which emails have accounts. A generic message reveals nothing.
+
+**Why generic won:** "Email or password is incorrect." for all three. An
+unknown email is still checked against a decoy hash, so it takes as long as a
+wrong password and timing gives nothing away either. A blank form gets its own
+clear message ("Enter your email and password."), since that reveals nothing.
+
+**Downside:** a deactivated person is not told why they cannot log in; they
+have to ask HR. There is no rate limit on login attempts yet, so scrypt's cost
+is the only brake on guessing.
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient
@@ -328,3 +395,16 @@ seeding once per run and copying the database file.
   `'+0 days'` modifier makes SQLite normalise `2026-02-30` to `2026-03-02` (no
   longer equal), and `IS` returns false rather than NULL for non-dates. The
   tests then passed. Fixed before the schema was committed.
+
+### Cookie-tampering test changed nothing
+
+- **What was wrong:** the AI's first `test_tampered_cookie_is_rejected` edited
+  the session cookie with `client.cookies.set(...)`. That did not replace the
+  real cookie: it added a second cookie with the same name and no domain, and
+  the server kept reading the untouched one. The test checked nothing.
+- **How it was caught:** the test failed (the tampered client still got the
+  home page). Printing the test client's cookie jar showed two `hrms_session`
+  cookies.
+- **The fix:** clear the jar before setting the tampered value, and assert
+  that the tampered value is the one in the jar. The test then passed,
+  showing that the signature check rejects an edited cookie.
