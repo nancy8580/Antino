@@ -1,0 +1,16 @@
+# Secrets and local settings
+.env
+
+# Virtual environment created by run.py
+.venv/
+
+# Runtime data: SQLite database and the generated session secret
+data/
+
+# Python and pytest caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private study notes: must never be committed
+PROJECT_GUIDE.md
