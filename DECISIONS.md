@@ -458,6 +458,47 @@ the gaps it leaves, and how each was closed. All of them live in
 
 ---
 
+## 19. Leave balances are calculated from the requests, never stored
+
+**Options considered:** a stored running balance per person and leave type,
+updated on every apply/approve/reject/cancel; or calculating the balance each
+time from the requests table.
+
+**How they differ:** a stored total is one quick read, but every code path
+that changes a request must also update the total correctly, and one missed
+update makes it wrong forever. Calculating sums the person's requests (a
+handful of rows) each time.
+
+**Why calculating won:** the requests are the single source of truth, so the
+balance cannot drift. "Reject and cancel return the days" needs no code at
+all: a rejected or cancelled request simply stops counting. The January reset
+is the same: only this year's requests count. The check and the save happen
+in one BEGIN IMMEDIATE transaction (decision 9); `test_two_simultaneous_
+requests_cannot_overspend` proves it, and fails if the transaction is made
+DEFERRED.
+
+**Downside:** slightly more work per page view (trivial for 40 people). There
+is no history of balance changes other than the requests themselves.
+
+---
+
+## 20. Permission checked before status; unknown request ids answered with 403
+
+**Options considered:** check "is it still pending?" first, or "may this
+person decide it?" first; answer an unknown id with 404 or 403.
+
+**How they differ:** checking status first would tell a manager from another
+team that a request exists and is already approved. A 404 for unknown ids and
+403 for other teams' ids would let someone probe which ids exist.
+
+**Why chosen:** `_decide` and `cancel` check the right to act first, and a
+missing id gives the same 403 page as a forbidden one. Only people allowed to
+act on a request learn its status.
+
+**Downside:** a mistyped id shows "not allowed" rather than "not found".
+
+---
+
 ## What the AI got wrong
 
 ### httpx is deprecated for FastAPI's TestClient

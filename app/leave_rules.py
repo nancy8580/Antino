@@ -102,6 +102,40 @@ def credited(leave_type: str, join_date: date, on_date: date) -> int:
     return divide_round_half_up(SICK_PER_YEAR * months_left, 12)
 
 
+def build_balance(leave_type: str, join_date: date, today: date,
+                  requests: list[tuple[str, date, int, str]]) -> Balance:
+    """Work out one leave type's balance from the person's requests.
+
+    requests are (leave_type, start_date, days, status) for their pending and
+    approved requests. Only requests in today's year count, which is what
+    makes every 1 January start fresh with no carry-forward.
+    """
+    this_year = [(days, status) for kind, start, days, status in requests
+                 if kind == leave_type and start.year == today.year]
+    return Balance(
+        leave_type=leave_type,
+        credited=credited(leave_type, join_date, today),
+        approved=sum(days for days, status in this_year if status == "approved"),
+        pending=sum(days for days, status in this_year if status == "pending"),
+    )
+
+
+def clean_text_field(text: str, label: str, *, required: bool, max_length: int = 500) -> str | None:
+    """Trim a free-text field (reason, decision note) and check its length.
+
+    Returns None for an optional field left empty.
+    """
+    cleaned = text.strip()
+    if not cleaned:
+        if required:
+            raise LeaveRuleError(f"Give a short {label}.")
+        return None
+    if len(cleaned) > max_length:
+        raise LeaveRuleError(f"The {label} must be {max_length} characters or fewer "
+                             f"(it has {len(cleaned)}).")
+    return cleaned
+
+
 def overlaps(start: date, end: date, other_start: date, other_end: date) -> bool:
     """Tell whether two date ranges share at least one day."""
     return start <= other_end and other_start <= end
